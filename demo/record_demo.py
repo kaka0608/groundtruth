@@ -24,6 +24,7 @@ import sys
 import textwrap
 
 from PIL import Image, ImageDraw, ImageFont
+import json
 
 W, H = 1600, 1000
 PAD = 48
@@ -109,11 +110,24 @@ class Frame:
         return img
 
 
+_FRAMES_WRITTEN = 0
+
+
 def push(out, frame: Image.Image, n: int = 1):
-    """Write n identical frames — used for holds (reading time)."""
+    """Write n identical frames — used for holds (reading time).
+
+    Tracks the total so the caller can record *when* each piece of output
+    actually appears on screen, in seconds. The narration is scheduled from that
+    timeline: timing it from audio length alone put the first two narrations
+    over frames that were still typing the command, with the output not yet
+    visible.
+    """
+    global _FRAMES_WRITTEN
     raw = frame.tobytes()
-    for _ in range(max(1, n)):
+    k = max(1, n)
+    for _ in range(k):
         out.write(raw)
+    _FRAMES_WRITTEN += k
 
 
 def typewriter(out, frame: Frame, text: str, colour, hold_after: int = 0,
@@ -153,13 +167,46 @@ BRKBX = "Xs6B6zawENwAbWVi7w92rjazLuAr5Az59qgWKcNb45x"
 SI = "DEW9dSN6QpWyNthphCpMmAbZP1Q4cEKR9xQXAri98WDP"
 USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
 
+# Every command below makes a real call. Nothing in this file may print a
+# hardcoded result — the track rules say fabricated results disqualify an entry,
+# and a `python3 -c "print(...)"` sitting in a demo is exactly that, even when
+# the text it prints happens to be true.
+#
+# The claim is the interesting half, so beat 2 shows the actual field the index
+# returns rather than describing it.
+CLAIM_CMD = (
+    "python3 -c \"from src.coingecko import CoinGecko,SOLANA;"
+    "from src.crosscheck import extract_claim;import os;"
+    "c=extract_claim(CoinGecko(os.environ['COINGECKO_API_KEY']).token_info_full(SOLANA,'" + USDC + "'));"
+    "t=lambda v:'unknown' if v is None else ('live' if v else 'revoked');"
+    "print('  /tokens/{addr}/info -> mint=%s freeze=%s holders=%s'%(t(c['mint_authority']),t(c['freeze_authority']),format(c['holders_count'],',')))\""
+)
+
+VERDICT_CMD = (
+    "python3 -c \"import os;from src.coingecko import CoinGecko;"
+    "from src.solana_rpc import SolanaRpc;from src.agent import audit_one;"
+    "r=audit_one(CoinGecko(os.environ['COINGECKO_API_KEY']),SolanaRpc(),'" + USDC + "',symbol='USDC');"
+    "print('  verdict = %s -- %s'%(r['verdict'],r['verdict_reason']))\""
+)
+
+SUMMARY_CMD = (
+    "python3 -c \"import os;from src.coingecko import CoinGecko;"
+    "from src.solana_rpc import SolanaRpc;from src.agent import audit_one;"
+    "cg=CoinGecko(os.environ['COINGECKO_API_KEY']);rpc=SolanaRpc();"
+    "[print('  %-7s %-13s claim=%-5s ledger=%-5s critical=%d'%(s,"
+    "(r:=audit_one(cg,rpc,m,symbol=s))['verdict'],"
+    "'read' if r['claim'] else 'blind','read' if r['ledger'] else 'blind',"
+    "sum(1 for f in r['findings'] if f['severity']=='critical'))) "
+    "for m,s in [('" + USDC + "','USDC'),('" + BRKBX + "','BRK.Bx'),('" + SI + "','SI')]]\""
+)
+
 BEATS = [
     ("CoinGecko now publishes mint and freeze authority itself.",
      "python3 -m src.cli audit " + USDC + " | head -14"),
     ("So 'we read the chain' is not a product. The audit is.",
-     "python3 -c \"print('  claim  : CoinGecko /tokens/{addr}/info')\""),
+     CLAIM_CMD),
     ("USDC: Circle holds both authorities, the claim is accurate, verdict consistent.",
-     "python3 -c \"print('  consistent - no disagreement; open items are disclosure gaps')\""),
+     VERDICT_CMD),
     ("BRK.Bx: the index has no authority claim at all.",
      "python3 -m src.cli audit " + BRKBX + " --symbol BRK.Bx | head -12"),
     ("The ledger says both are live, and six extensions say you may not be able to sell.",
@@ -171,7 +218,7 @@ BEATS = [
     ("A missing plane is not agreement. Two regressions pin that shut.",
      "python3 -m unittest tests.test_crosscheck -v 2>&1 | tail -6"),
     ("Two planes, one comparison. Every number traceable to the call that produced it.",
-     "python3 -c \"print('  CoinGecko -> claim plane   |   Solana RPC -> authority plane')\""),
+     SUMMARY_CMD),
 ]
 
 
@@ -202,6 +249,13 @@ def main(argv=None) -> int:
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     assert proc.stdin
 
+    # Reset per run. The counter is module-global so push() can see it, which
+    # means it survives across calls to main() — build_video.py records several
+    # passes in one process, and without this reset the second pass's timeline
+    # starts at the first pass's total, tripling every anchor.
+    global _FRAMES_WRITTEN
+    _FRAMES_WRITTEN = 0
+
     # `scale` is the typing/transition speed; `pace` stretches the holds so the
     # on-screen text stays up long enough to be read — and long enough for the
     # narration track to sit on top of it without the segments colliding.
@@ -212,8 +266,25 @@ def main(argv=None) -> int:
     def hold(sec):
         push(proc.stdin, frame.render(progress=prog), max(1, int(FPS * sec * scale * pace)))
 
+    # Optional: per-beat hold durations from the narration. The renderer and the
+    # narrator must agree on pacing or the narration drifts behind the visuals —
+    # holding each output for exactly as long as its line takes to say keeps the
+    # screen showing the beat being described. add_narration.py writes this file
+    # (it has to synthesise before it can know); a missing file falls back to the
+    # fixed hold, which is what a silent cut uses.
+    holds_path = os.path.join(ROOT, "demo/narration-lengths.json")
+    beat_holds = None
+    if os.path.exists(holds_path):
+        with open(holds_path, encoding="utf-8") as fh:
+            beat_holds = json.load(fh).get("holds")
+        if not beat_holds or len(beat_holds) < len(BEATS):
+            print(f"{holds_path} does not cover all {len(BEATS)} beats — "
+                  f"using default holds", file=sys.stderr)
+            beat_holds = None
+
     frame = Frame()
     prog = ""
+    timeline = []   # when each beat's *output* becomes visible, in seconds
 
     # opening
     frame.add("groundtruth", GRN)
@@ -232,7 +303,13 @@ def main(argv=None) -> int:
                    chars_per_frame=4 if args.fast else 2, progress=prog)
 
         output = run(command)
-        for ln in wrap(output)[:26]:
+        out_lines = list(wrap(output))
+        # Record the moment the output starts appearing. Narration for this beat
+        # is scheduled from here — anchoring it to the audio lengths instead put
+        # the first two lines over frames that were still typing.
+        timeline.append({"beat": i, "output_at": _FRAMES_WRITTEN / FPS,
+                         "lines": len(out_lines)})
+        for ln in out_lines[:26]:
             colour = FG
             low = ln.lower()
             if "do not trade" in low or "critical" in low:
@@ -244,7 +321,10 @@ def main(argv=None) -> int:
             elif ln.strip().startswith("$") or ln.strip().startswith("▸"):
                 colour = YEL
             frame.add(ln, colour)
-        push(proc.stdin, frame.render(progress=prog), int(FPS * 1.6 * scale))
+        # hold the output: the narration length when known, else a fixed read
+        hold_sec = (beat_holds[i - 1] + 0.35) if beat_holds else 1.6
+        push(proc.stdin, frame.render(progress=prog),
+             max(1, int(FPS * hold_sec * scale)))
 
     # closing
     frame.add("")
@@ -254,6 +334,14 @@ def main(argv=None) -> int:
     proc.stdin.close()
     proc.wait()
     print(f"wrote {outpath} ({os.path.getsize(outpath):,} bytes)")
+
+    # Persist when each beat's output appears, so narration can be anchored to
+    # the real visual timeline instead of guessing from audio lengths.
+    tl_path = os.path.join(ROOT, "demo/timeline.json")
+    with open(tl_path, "w", encoding="utf-8") as fh:
+        json.dump({"fps": FPS, "frames": _FRAMES_WRITTEN,
+                   "duration": _FRAMES_WRITTEN / FPS, "beats": timeline}, fh, indent=2)
+    print(f"wrote {tl_path}")
     return 0
 
 

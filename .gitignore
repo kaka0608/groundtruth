@@ -13,3 +13,6 @@ out/*
 # video host, so it does not need to live in git.
 demo/*-narrated.mp4
 demo/narration.json
+demo/narration-lengths.json
+demo/timeline.json
+demo/_calibration.mp4

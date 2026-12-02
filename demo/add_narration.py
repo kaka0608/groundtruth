@@ -31,6 +31,11 @@ OUT = os.path.join(ROOT, "demo/groundtruth-demo-narrated.mp4")
 VOICE = "en-US-AndrewNeural"   # calm, technical; not a hype voice
 RATE = "-4%"
 
+# Set by main() when the script outruns the cut: how long the last frame is
+# frozen so the closing line has somewhere to land. Exposed so build_video.py
+# can distinguish intentional tail padding from a real desync.
+LAST_PAD = 0.0
+
 # One spoken line per beat, in order. Written to be said, not read: short
 # sentences, no symbol names spoken aloud where a plain word works.
 SCRIPT = [
@@ -53,14 +58,12 @@ SCRIPT = [
     "SI is the quieter case. Both authorities are revoked, but a transfer fee skims every "
     "transfer. Also not sellable at the price you see.",
 
-    "It runs on a schedule, remembers what it saw last time, and reports only what "
-    "changed. A new critical disagreement makes the job exit non-zero, so the monitor "
-    "can actually wake someone up.",
+    "It runs on a schedule, remembers what it saw, and only reports what changed.",
 
-    "And when a source cannot be read, the verdict is inconclusive, not consistent. "
-    "Two regressions in the suite pin that shut.",
+    "When a source cannot be read, the verdict is inconclusive, never consistent. "
+    "Two regressions pin that shut.",
 
-    "Two planes. One comparison. Every number on screen came from the call that produced it.",
+    "Three tokens, three verdicts. Every number on screen came from the call that produced it.",
 ]
 
 
@@ -97,6 +100,27 @@ async def synth(text: str, path: str) -> float:
     return float((q.stdout or "0").strip() or 0)
 
 
+async def synth_lengths() -> list[float]:
+    """Synthesise every line once, purely to measure it.
+
+    record_demo.py needs the per-beat hold durations *before* it renders, so it
+    can keep each output on screen exactly as long as its narration takes. This
+    is that measurement pass; the actual clips are synthesised again in main()
+    (a second call to the same endpoint, ~10 s total, and it keeps the two
+    concerns independent).
+    """
+    tmp = tempfile.mkdtemp()
+    lengths = []
+    for line in SCRIPT:
+        p = os.path.join(tmp, "probe.mp3")
+        lengths.append(await synth(line, p))
+    out = os.path.join(ROOT, "demo/narration-lengths.json")
+    with open(out, "w", encoding="utf-8") as fh:
+        json.dump({"holds": lengths}, fh, indent=2)
+    print(f"wrote {out} ({len(lengths)} holds, total {sum(lengths):.1f}s)")
+    return lengths
+
+
 async def main() -> int:
     if not os.path.exists(VIDEO):
         print(f"missing {VIDEO} — run demo/record_demo.py first", file=sys.stderr)
@@ -114,17 +138,51 @@ async def main() -> int:
     clips, t = [], 0.0
     print(f"video {total:.1f}s, {len(SCRIPT)} lines")
 
+    # Anchor each line to when its beat's output actually appears on screen.
+    # Scheduling from audio length alone left the first two narrations playing
+    # over frames that were still typing the command — the output had not been
+    # printed yet, so the words described something the viewer could not see.
+    tl_path = os.path.join(ROOT, "demo/timeline.json")
+    anchors = None
+    if os.path.exists(tl_path):
+        with open(tl_path, encoding="utf-8") as fh:
+            tl = json.load(fh)
+        beats = tl.get("beats") or []
+        if len(beats) >= len(SCRIPT):
+            # narration line i covers beat i; with fewer lines than beats the
+            # last lines simply speak over the later beats, which is intended
+            anchors = [b["output_at"] for b in beats]
+            print(f"anchoring to {tl_path} ({len(beats)} beats, {len(SCRIPT)} lines)")
+        else:
+            print(f"{tl_path} has {len(beats)} beats, script has "
+                  f"{len(SCRIPT)} — falling back to audio-length timing")
+    else:
+        print("no timeline.json — schedule follows audio length")
+
     for i, line in enumerate(SCRIPT, 1):
         path = os.path.join(tmp, f"n{i:02d}.mp3")
         dur = await synth(line, path)
+        if anchors:
+            # small lead-in so the words start just after the output appears
+            t = max(t, anchors[i - 1] + 0.35)
         clips.append({"path": path, "start": t, "dur": dur})
-        print(f"  {i:2}. {dur:5.1f}s  starts {t:5.1f}  {line[:58]}…")
-        # next line starts after this one, with a small gap for breathing room
+        print(f"  {i:2}. {dur:5.1f}s  starts {t:5.1f}  {line[:52]}…")
         t += dur + 0.35
 
+    global LAST_PAD
     if t > total:
-        print(f"\nWARNING: narration runs {t:.1f}s but video is {total:.1f}s. "
-              f"Re-record with longer holds, or trim the script.", file=sys.stderr)
+        # Narration outruns the cut. Padding the video is the honest fix: the
+        # final beat is a static summary table, so freezing on it while the last
+        # line finishes reads as intentional. Stretching arbitrary holds would
+        # desync the visuals from what they describe, and trimming the script
+        # would drop the closing claim.
+        pad = t - total
+        LAST_PAD = pad
+        print(f"\nnarration runs {t:.1f}s against a {total:.1f}s cut — "
+              f"freezing the last frame for {pad:.1f}s")
+    else:
+        pad = 0.0
+        LAST_PAD = 0.0
 
     # build the mix: silence-padded segments, then mux.
     # Input 0 is the video, so clip i is input i+1 — getting this wrong makes
@@ -138,14 +196,20 @@ async def main() -> int:
         labels.append(f"[a{i}]")
 
     fc = ";".join(filters) + ";" + "".join(labels) + f"amix=inputs={len(clips)}:normalize=0[aout]"
+    if pad > 0:
+        fc = f"[0:v]tpad=stop_mode=clone:stop_duration={pad:.3f}[vout];" + fc
 
     cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
            "-i", VIDEO] + inputs + [
         "-filter_complex", fc,
-        "-map", "0:v", "-map", "[aout]",
-        "-c:v", "copy", "-c:a", "aac", "-b:a", "128k",
+        "-map", "[vout]" if pad > 0 else "0:v", "-map", "[aout]",
+        "-c:v", "copy" if pad <= 0 else "libx264", "-c:a", "aac", "-b:a", "128k",
         "-shortest", OUT,
     ]
+    if pad > 0:
+        # re-encode is required for tpad; keep the quality settings close
+        cmd[cmd.index("-c:v") + 1:cmd.index("-c:v") + 2] = ["libx264"]
+        cmd += ["-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p"]
     p = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
     if p.returncode != 0:
         print(f"ffmpeg failed:\n{p.stderr[-800:]}", file=sys.stderr)
