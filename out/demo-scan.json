@@ -1,0 +1,541 @@
+{
+  "mode": "demo:real-tokens",
+  "reports": [
+    {
+      "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "symbol": "USDC",
+      "name": "USD Coin",
+      "market": {
+        "liquidity_usd": null,
+        "price_usd": null,
+        "fdv_usd": null,
+        "pool_name": null,
+        "reproduce": "  # liquidity unavailable \u2014 reported as unknown, not zero",
+        "liquidity_error": "token_pools: HTTP 429"
+      },
+      "chain": {
+        "exists": true,
+        "parsed": true,
+        "owner_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "decimals": 6,
+        "supply_raw": 8366713163462133,
+        "supply_ui": 8366713163.462133,
+        "mint_authority": "BJE5MMbqXjVwjAF7oxwPYXnTXDyspzZyt4vwenNw5ruG",
+        "freeze_authority": "7dGbd2QZcCKcTndnHcTL8q7SMVXAkp688NTQYwrRCrar",
+        "is_initialized": true,
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "issuer_class": "established",
+        "issuer_class_source": "registry"
+      },
+      "disclosure_gaps": [
+        "Holder distribution unavailable",
+        "No pool liquidity reported by CoinGecko"
+      ],
+      "findings": [
+        {
+          "rule": "mint.freeze_live_established",
+          "severity": "low",
+          "headline": "Freeze authority held by an established issuer",
+          "detail": "freezeAuthority = 7dGbd2QZcCKcTndnHcTL8q7SMVXAkp688NTQYwrRCrar. For a large issuer this is a compliance control (sanctions, court orders), not a honeypot switch. It does mean a specific account can be frozen \u2014 relevant if you are the one being frozen, irrelevant to market risk.",
+          "evidence": {
+            "freeze_authority": "7dGbd2QZcCKcTndnHcTL8q7SMVXAkp688NTQYwrRCrar",
+            "issuer_class": "established"
+          },
+          "source": "solana_rpc",
+          "reproduce": ""
+        },
+        {
+          "rule": "holders.unavailable",
+          "severity": "low",
+          "headline": "Holder concentration could not be read",
+          "detail": "getTokenLargestAccounts returned nothing. Treat concentration as unknown, not as safe.",
+          "evidence": {},
+          "source": "solana_rpc",
+          "reproduce": ""
+        },
+        {
+          "rule": "liquidity.unavailable",
+          "severity": "low",
+          "headline": "Liquidity could not be read",
+          "detail": "CoinGecko did not return pool data for this token (rate limit or no indexed pool). Depth is unknown, not zero. Do not size a position against an unknown pool.",
+          "evidence": {
+            "liquidity_usd": null,
+            "reason": "token_pools: HTTP 429"
+          },
+          "source": "coingecko",
+          "reproduce": ""
+        },
+        {
+          "rule": "mint.authority_live_established",
+          "severity": "info",
+          "headline": "Mint authority held by an established issuer",
+          "detail": "mintAuthority = BJE5MMbqXjVwjAF7oxwPYXnTXDyspzZyt4vwenNw5ruG. On a large, deep, widely held asset this is a normal issuer control (supply policy, redemptions), not a rug switch. It does mean supply is not fixed \u2014 treat reported supply as current, not final. This verdict is explicitly conditioned on scale: the same flag on a thin new token is critical.",
+          "evidence": {
+            "mint_authority": "BJE5MMbqXjVwjAF7oxwPYXnTXDyspzZyt4vwenNw5ruG",
+            "issuer_class": "established",
+            "supply_ui": 8366713163.462133
+          },
+          "source": "solana_rpc",
+          "reproduce": ""
+        }
+      ],
+      "worst": "low",
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 3,
+        "info": 1
+      },
+      "blocked": false,
+      "candidate_source": "demo"
+    },
+    {
+      "mint": "So11111111111111111111111111111111111111112",
+      "symbol": "WSOL",
+      "name": "Wrapped SOL",
+      "market": {
+        "liquidity_usd": null,
+        "price_usd": null,
+        "fdv_usd": null,
+        "pool_name": null,
+        "reproduce": "  # liquidity unavailable \u2014 reported as unknown, not zero",
+        "liquidity_error": "token_pools: HTTP 401"
+      },
+      "chain": {
+        "exists": true,
+        "parsed": true,
+        "owner_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "decimals": 9,
+        "supply_raw": 0,
+        "supply_ui": 0.0,
+        "mint_authority": null,
+        "freeze_authority": null,
+        "is_initialized": true,
+        "mint": "So11111111111111111111111111111111111111112",
+        "issuer_class": "established",
+        "issuer_class_source": "registry"
+      },
+      "disclosure_gaps": [
+        "Holder distribution unavailable",
+        "No pool liquidity reported by CoinGecko"
+      ],
+      "findings": [
+        {
+          "rule": "holders.unavailable",
+          "severity": "low",
+          "headline": "Holder concentration could not be read",
+          "detail": "getTokenLargestAccounts returned nothing. Treat concentration as unknown, not as safe.",
+          "evidence": {},
+          "source": "solana_rpc",
+          "reproduce": ""
+        },
+        {
+          "rule": "liquidity.unavailable",
+          "severity": "low",
+          "headline": "Liquidity could not be read",
+          "detail": "CoinGecko did not return pool data for this token (rate limit or no indexed pool). Depth is unknown, not zero. Do not size a position against an unknown pool.",
+          "evidence": {
+            "liquidity_usd": null,
+            "reason": "token_pools: HTTP 401"
+          },
+          "source": "coingecko",
+          "reproduce": ""
+        },
+        {
+          "rule": "mint.authority_revoked",
+          "severity": "info",
+          "headline": "Mint authority revoked",
+          "detail": "mintAuthority is null, so total supply is fixed. This one cannot be inflated.",
+          "evidence": {
+            "mint_authority": null,
+            "supply_ui": 0.0
+          },
+          "source": "solana_rpc",
+          "reproduce": ""
+        },
+        {
+          "rule": "mint.freeze_revoked",
+          "severity": "info",
+          "headline": "Freeze authority revoked",
+          "detail": "freezeAuthority is null. Holders cannot be individually frozen.",
+          "evidence": {
+            "freeze_authority": null
+          },
+          "source": "solana_rpc",
+          "reproduce": ""
+        }
+      ],
+      "worst": "low",
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 2,
+        "info": 2
+      },
+      "blocked": false,
+      "candidate_source": "demo"
+    },
+    {
+      "mint": "XsrstNGy7STAR22txNru2ahbEwdBadFJwYRCBNEQYBS",
+      "symbol": "CAHX",
+      "name": "",
+      "market": {
+        "liquidity_usd": null,
+        "price_usd": null,
+        "fdv_usd": null,
+        "pool_name": null,
+        "reproduce": "  # liquidity unavailable \u2014 reported as unknown, not zero",
+        "liquidity_error": "token_pools: HTTP 401"
+      },
+      "chain": {
+        "exists": true,
+        "parsed": true,
+        "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+        "decimals": 8,
+        "supply_raw": 2784222737819,
+        "supply_ui": 27842.22737819,
+        "mint_authority": "7pt9tkctJPK7PPNQJ77GKg8ZffSF6QxoMiCFYHxrtaCj",
+        "freeze_authority": "JDq14BWvqCRFNu1krb12bcRpbGtJZ1FLEakMw6FdxJNs",
+        "is_initialized": true,
+        "mint": "XsrstNGy7STAR22txNru2ahbEwdBadFJwYRCBNEQYBS",
+        "issuer_class": "emerging",
+        "issuer_class_source": "measured"
+      },
+      "disclosure_gaps": [
+        "Holder distribution unavailable",
+        "No pool liquidity reported by CoinGecko",
+        "Token-2022 mint \u2014 extensions (fees, hooks, delegates) not inspected"
+      ],
+      "findings": [
+        {
+          "rule": "mint.authority_live",
+          "severity": "critical",
+          "headline": "Mint authority is still live \u2014 supply can be inflated at will",
+          "detail": "mintAuthority = 7pt9tkctJPK7PPNQJ77GKg8ZffSF6QxoMiCFYHxrtaCj. The holder of this key can mint arbitrary new supply into circulation, diluting every existing holder to zero. This is the mechanism behind most Solana 'slow rugs'. No amount of pool liquidity protects a holder from this.",
+          "evidence": {
+            "mint_authority": "7pt9tkctJPK7PPNQJ77GKg8ZffSF6QxoMiCFYHxrtaCj",
+            "supply_ui": 27842.22737819,
+            "issuer_class": "emerging"
+          },
+          "source": "solana_rpc",
+          "reproduce": "re-run mint_info() and read data.parsed.info.mintAuthority \u2014 non-null means live"
+        },
+        {
+          "rule": "mint.freeze_live",
+          "severity": "high",
+          "headline": "Freeze authority is live \u2014 holder accounts can be frozen",
+          "detail": "freezeAuthority = JDq14BWvqCRFNu1krb12bcRpbGtJZ1FLEakMw6FdxJNs. The holder of this key can freeze any token account, which blocks transfers out. A frozen holder sees a price they cannot realise. Common in honeypot patterns.",
+          "evidence": {
+            "freeze_authority": "JDq14BWvqCRFNu1krb12bcRpbGtJZ1FLEakMw6FdxJNs",
+            "issuer_class": "emerging"
+          },
+          "source": "solana_rpc",
+          "reproduce": ""
+        },
+        {
+          "rule": "holders.unavailable",
+          "severity": "low",
+          "headline": "Holder concentration could not be read",
+          "detail": "getTokenLargestAccounts returned nothing. Treat concentration as unknown, not as safe.",
+          "evidence": {},
+          "source": "solana_rpc",
+          "reproduce": ""
+        },
+        {
+          "rule": "liquidity.unavailable",
+          "severity": "low",
+          "headline": "Liquidity could not be read",
+          "detail": "CoinGecko did not return pool data for this token (rate limit or no indexed pool). Depth is unknown, not zero. Do not size a position against an unknown pool.",
+          "evidence": {
+            "liquidity_usd": null,
+            "reason": "token_pools: HTTP 401"
+          },
+          "source": "coingecko",
+          "reproduce": ""
+        }
+      ],
+      "worst": "critical",
+      "counts": {
+        "critical": 1,
+        "high": 1,
+        "medium": 0,
+        "low": 2,
+        "info": 0
+      },
+      "blocked": true,
+      "candidate_source": "demo"
+    },
+    {
+      "mint": "XsiyAZHVdeAqUTKwuq8M13JXDuGhkVatqM2F15YPkib",
+      "symbol": "VNTX",
+      "name": "",
+      "market": {
+        "liquidity_usd": null,
+        "price_usd": null,
+        "fdv_usd": null,
+        "pool_name": null,
+        "reproduce": "  # liquidity unavailable \u2014 reported as unknown, not zero",
+        "liquidity_error": "token_pools: HTTP 429"
+      },
+      "chain": {
+        "exists": true,
+        "parsed": true,
+        "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+        "decimals": 8,
+        "supply_raw": 21076906109998,
+        "supply_ui": 210769.06109998,
+        "mint_authority": "7pt9tkctJPK7PPNQJ77GKg8ZffSF6QxoMiCFYHxrtaCj",
+        "freeze_authority": "JDq14BWvqCRFNu1krb12bcRpbGtJZ1FLEakMw6FdxJNs",
+        "is_initialized": true,
+        "mint": "XsiyAZHVdeAqUTKwuq8M13JXDuGhkVatqM2F15YPkib",
+        "issuer_class": "emerging",
+        "issuer_class_source": "measured"
+      },
+      "disclosure_gaps": [
+        "Holder distribution unavailable",
+        "No pool liquidity reported by CoinGecko",
+        "Token-2022 mint \u2014 extensions (fees, hooks, delegates) not inspected"
+      ],
+      "findings": [
+        {
+          "rule": "mint.authority_live",
+          "severity": "critical",
+          "headline": "Mint authority is still live \u2014 supply can be inflated at will",
+          "detail": "mintAuthority = 7pt9tkctJPK7PPNQJ77GKg8ZffSF6QxoMiCFYHxrtaCj. The holder of this key can mint arbitrary new supply into circulation, diluting every existing holder to zero. This is the mechanism behind most Solana 'slow rugs'. No amount of pool liquidity protects a holder from this.",
+          "evidence": {
+            "mint_authority": "7pt9tkctJPK7PPNQJ77GKg8ZffSF6QxoMiCFYHxrtaCj",
+            "supply_ui": 210769.06109998,
+            "issuer_class": "emerging"
+          },
+          "source": "solana_rpc",
+          "reproduce": "re-run mint_info() and read data.parsed.info.mintAuthority \u2014 non-null means live"
+        },
+        {
+          "rule": "mint.freeze_live",
+          "severity": "high",
+          "headline": "Freeze authority is live \u2014 holder accounts can be frozen",
+          "detail": "freezeAuthority = JDq14BWvqCRFNu1krb12bcRpbGtJZ1FLEakMw6FdxJNs. The holder of this key can freeze any token account, which blocks transfers out. A frozen holder sees a price they cannot realise. Common in honeypot patterns.",
+          "evidence": {
+            "freeze_authority": "JDq14BWvqCRFNu1krb12bcRpbGtJZ1FLEakMw6FdxJNs",
+            "issuer_class": "emerging"
+          },
+          "source": "solana_rpc",
+          "reproduce": ""
+        },
+        {
+          "rule": "holders.unavailable",
+          "severity": "low",
+          "headline": "Holder concentration could not be read",
+          "detail": "getTokenLargestAccounts returned nothing. Treat concentration as unknown, not as safe.",
+          "evidence": {},
+          "source": "solana_rpc",
+          "reproduce": ""
+        },
+        {
+          "rule": "liquidity.unavailable",
+          "severity": "low",
+          "headline": "Liquidity could not be read",
+          "detail": "CoinGecko did not return pool data for this token (rate limit or no indexed pool). Depth is unknown, not zero. Do not size a position against an unknown pool.",
+          "evidence": {
+            "liquidity_usd": null,
+            "reason": "token_pools: HTTP 429"
+          },
+          "source": "coingecko",
+          "reproduce": ""
+        }
+      ],
+      "worst": "critical",
+      "counts": {
+        "critical": 1,
+        "high": 1,
+        "medium": 0,
+        "low": 2,
+        "info": 0
+      },
+      "blocked": true,
+      "candidate_source": "demo"
+    },
+    {
+      "mint": "BWxe2FVciUbwrCUZQPUKiREBh5LmVa5AiUqNLAkondo",
+      "symbol": "XYZON",
+      "name": "",
+      "market": {
+        "liquidity_usd": null,
+        "price_usd": null,
+        "fdv_usd": null,
+        "pool_name": null,
+        "reproduce": "  # liquidity unavailable \u2014 reported as unknown, not zero",
+        "liquidity_error": "token_pools: HTTP 401"
+      },
+      "chain": {
+        "exists": true,
+        "parsed": true,
+        "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+        "decimals": 9,
+        "supply_raw": 7404516147,
+        "supply_ui": 7.404516147,
+        "mint_authority": "9foMHsSDq7nMg4WPusSz9eY7tyxyukqborA8GyU5cUxD",
+        "freeze_authority": "51QVCuHfL1FeNjd8BDeffCKhCcAYoULnVB3yjNhShiuK",
+        "is_initialized": true,
+        "mint": "BWxe2FVciUbwrCUZQPUKiREBh5LmVa5AiUqNLAkondo",
+        "issuer_class": "emerging",
+        "issuer_class_source": "measured"
+      },
+      "disclosure_gaps": [
+        "Holder distribution unavailable",
+        "No pool liquidity reported by CoinGecko",
+        "Token-2022 mint \u2014 extensions (fees, hooks, delegates) not inspected"
+      ],
+      "findings": [
+        {
+          "rule": "mint.authority_live",
+          "severity": "critical",
+          "headline": "Mint authority is still live \u2014 supply can be inflated at will",
+          "detail": "mintAuthority = 9foMHsSDq7nMg4WPusSz9eY7tyxyukqborA8GyU5cUxD. The holder of this key can mint arbitrary new supply into circulation, diluting every existing holder to zero. This is the mechanism behind most Solana 'slow rugs'. No amount of pool liquidity protects a holder from this.",
+          "evidence": {
+            "mint_authority": "9foMHsSDq7nMg4WPusSz9eY7tyxyukqborA8GyU5cUxD",
+            "supply_ui": 7.404516147,
+            "issuer_class": "emerging"
+          },
+          "source": "solana_rpc",
+          "reproduce": "re-run mint_info() and read data.parsed.info.mintAuthority \u2014 non-null means live"
+        },
+        {
+          "rule": "mint.freeze_live",
+          "severity": "high",
+          "headline": "Freeze authority is live \u2014 holder accounts can be frozen",
+          "detail": "freezeAuthority = 51QVCuHfL1FeNjd8BDeffCKhCcAYoULnVB3yjNhShiuK. The holder of this key can freeze any token account, which blocks transfers out. A frozen holder sees a price they cannot realise. Common in honeypot patterns.",
+          "evidence": {
+            "freeze_authority": "51QVCuHfL1FeNjd8BDeffCKhCcAYoULnVB3yjNhShiuK",
+            "issuer_class": "emerging"
+          },
+          "source": "solana_rpc",
+          "reproduce": ""
+        },
+        {
+          "rule": "holders.unavailable",
+          "severity": "low",
+          "headline": "Holder concentration could not be read",
+          "detail": "getTokenLargestAccounts returned nothing. Treat concentration as unknown, not as safe.",
+          "evidence": {},
+          "source": "solana_rpc",
+          "reproduce": ""
+        },
+        {
+          "rule": "liquidity.unavailable",
+          "severity": "low",
+          "headline": "Liquidity could not be read",
+          "detail": "CoinGecko did not return pool data for this token (rate limit or no indexed pool). Depth is unknown, not zero. Do not size a position against an unknown pool.",
+          "evidence": {
+            "liquidity_usd": null,
+            "reason": "token_pools: HTTP 401"
+          },
+          "source": "coingecko",
+          "reproduce": ""
+        }
+      ],
+      "worst": "critical",
+      "counts": {
+        "critical": 1,
+        "high": 1,
+        "medium": 0,
+        "low": 2,
+        "info": 0
+      },
+      "blocked": true,
+      "candidate_source": "demo"
+    },
+    {
+      "mint": "XsFDH7DAPJ9q2KrU8itMbb4bWWSH5zm3Yu1aoWgjDH5",
+      "symbol": "DARX",
+      "name": "",
+      "market": {
+        "liquidity_usd": null,
+        "price_usd": null,
+        "fdv_usd": null,
+        "pool_name": null,
+        "reproduce": "  # liquidity unavailable \u2014 reported as unknown, not zero",
+        "liquidity_error": "token_pools: HTTP 401"
+      },
+      "chain": {
+        "exists": true,
+        "parsed": true,
+        "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+        "decimals": 8,
+        "supply_raw": 23330602112250,
+        "supply_ui": 233306.0211225,
+        "mint_authority": "7pt9tkctJPK7PPNQJ77GKg8ZffSF6QxoMiCFYHxrtaCj",
+        "freeze_authority": "JDq14BWvqCRFNu1krb12bcRpbGtJZ1FLEakMw6FdxJNs",
+        "is_initialized": true,
+        "mint": "XsFDH7DAPJ9q2KrU8itMbb4bWWSH5zm3Yu1aoWgjDH5",
+        "issuer_class": "emerging",
+        "issuer_class_source": "measured"
+      },
+      "disclosure_gaps": [
+        "Holder distribution unavailable",
+        "No pool liquidity reported by CoinGecko",
+        "Token-2022 mint \u2014 extensions (fees, hooks, delegates) not inspected"
+      ],
+      "findings": [
+        {
+          "rule": "mint.authority_live",
+          "severity": "critical",
+          "headline": "Mint authority is still live \u2014 supply can be inflated at will",
+          "detail": "mintAuthority = 7pt9tkctJPK7PPNQJ77GKg8ZffSF6QxoMiCFYHxrtaCj. The holder of this key can mint arbitrary new supply into circulation, diluting every existing holder to zero. This is the mechanism behind most Solana 'slow rugs'. No amount of pool liquidity protects a holder from this.",
+          "evidence": {
+            "mint_authority": "7pt9tkctJPK7PPNQJ77GKg8ZffSF6QxoMiCFYHxrtaCj",
+            "supply_ui": 233306.0211225,
+            "issuer_class": "emerging"
+          },
+          "source": "solana_rpc",
+          "reproduce": "re-run mint_info() and read data.parsed.info.mintAuthority \u2014 non-null means live"
+        },
+        {
+          "rule": "mint.freeze_live",
+          "severity": "high",
+          "headline": "Freeze authority is live \u2014 holder accounts can be frozen",
+          "detail": "freezeAuthority = JDq14BWvqCRFNu1krb12bcRpbGtJZ1FLEakMw6FdxJNs. The holder of this key can freeze any token account, which blocks transfers out. A frozen holder sees a price they cannot realise. Common in honeypot patterns.",
+          "evidence": {
+            "freeze_authority": "JDq14BWvqCRFNu1krb12bcRpbGtJZ1FLEakMw6FdxJNs",
+            "issuer_class": "emerging"
+          },
+          "source": "solana_rpc",
+          "reproduce": ""
+        },
+        {
+          "rule": "holders.unavailable",
+          "severity": "low",
+          "headline": "Holder concentration could not be read",
+          "detail": "getTokenLargestAccounts returned nothing. Treat concentration as unknown, not as safe.",
+          "evidence": {},
+          "source": "solana_rpc",
+          "reproduce": ""
+        },
+        {
+          "rule": "liquidity.unavailable",
+          "severity": "low",
+          "headline": "Liquidity could not be read",
+          "detail": "CoinGecko did not return pool data for this token (rate limit or no indexed pool). Depth is unknown, not zero. Do not size a position against an unknown pool.",
+          "evidence": {
+            "liquidity_usd": null,
+            "reason": "token_pools: HTTP 401"
+          },
+          "source": "coingecko",
+          "reproduce": ""
+        }
+      ],
+      "worst": "critical",
+      "counts": {
+        "critical": 1,
+        "high": 1,
+        "medium": 0,
+        "low": 2,
+        "info": 0
+      },
+      "blocked": true,
+      "candidate_source": "demo"
+    }
+  ]
+}

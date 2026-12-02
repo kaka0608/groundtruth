@@ -1,0 +1,66 @@
+[
+ {
+  "symbol": "CAHX",
+  "mint": "XsrstNGy7STAR22txNru2ahbEwdBadFJwYRCBNEQYBS",
+  "holders": 6,
+  "chain": {
+   "exists": true,
+   "parsed": true,
+   "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "decimals": 8,
+   "supply_raw": 2784222737819,
+   "supply_ui": 27842.22737819,
+   "mint_authority": "7pt9tkctJPK7PPNQJ77GKg8ZffSF6QxoMiCFYHxrtaCj",
+   "freeze_authority": "JDq14BWvqCRFNu1krb12bcRpbGtJZ1FLEakMw6FdxJNs",
+   "is_initialized": true
+  }
+ },
+ {
+  "symbol": "VNTX",
+  "mint": "XsiyAZHVdeAqUTKwuq8M13JXDuGhkVatqM2F15YPkib",
+  "holders": 4,
+  "chain": {
+   "exists": true,
+   "parsed": true,
+   "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "decimals": 8,
+   "supply_raw": 21076906109998,
+   "supply_ui": 210769.06109998,
+   "mint_authority": "7pt9tkctJPK7PPNQJ77GKg8ZffSF6QxoMiCFYHxrtaCj",
+   "freeze_authority": "JDq14BWvqCRFNu1krb12bcRpbGtJZ1FLEakMw6FdxJNs",
+   "is_initialized": true
+  }
+ },
+ {
+  "symbol": "XYZON",
+  "mint": "BWxe2FVciUbwrCUZQPUKiREBh5LmVa5AiUqNLAkondo",
+  "holders": 11,
+  "chain": {
+   "exists": true,
+   "parsed": true,
+   "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "decimals": 9,
+   "supply_raw": 7404516147,
+   "supply_ui": 7.404516147,
+   "mint_authority": "9foMHsSDq7nMg4WPusSz9eY7tyxyukqborA8GyU5cUxD",
+   "freeze_authority": "51QVCuHfL1FeNjd8BDeffCKhCcAYoULnVB3yjNhShiuK",
+   "is_initialized": true
+  }
+ },
+ {
+  "symbol": "DARX",
+  "mint": "XsFDH7DAPJ9q2KrU8itMbb4bWWSH5zm3Yu1aoWgjDH5",
+  "holders": 3,
+  "chain": {
+   "exists": true,
+   "parsed": true,
+   "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "decimals": 8,
+   "supply_raw": 23330602112250,
+   "supply_ui": 233306.0211225,
+   "mint_authority": "7pt9tkctJPK7PPNQJ77GKg8ZffSF6QxoMiCFYHxrtaCj",
+   "freeze_authority": "JDq14BWvqCRFNu1krb12bcRpbGtJZ1FLEakMw6FdxJNs",
+   "is_initialized": true
+  }
+ }
+]

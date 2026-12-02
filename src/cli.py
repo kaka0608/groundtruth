@@ -1,0 +1,116 @@
+"""groundtruth — on-chain-verified Solana pool scout.
+
+    python3 -m src.cli scan                # discover + audit, print brief
+    python3 -m src.cli audit <mint>        # full memo for one token
+    python3 -m src.cli scan --json         # machine-readable
+    python3 -m src.cli scan --mode seed    # force the offline seed set
+
+Exit codes: 0 clean, 1 something critical found, 2 bad usage. That makes it
+usable from cron and CI without parsing stdout.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+
+from .coingecko import ApiError, CoinGecko
+from .report import brief, memo
+from .scout import audit_token, discover, SEED
+from .solana_rpc import RpcError, SolanaRpc
+
+
+def _save(out: str, name: str, text: str) -> str:
+    os.makedirs(out, exist_ok=True)
+    path = os.path.join(out, name)
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(text)
+    return path
+
+
+def cmd_scan(args) -> int:
+    cg = CoinGecko(api_key=args.key)
+    rpc = SolanaRpc(url=args.rpc)
+
+    if args.mode == "seed":
+        from .scout import Candidate
+        cands = [Candidate(mint=m, symbol=s, source="seed:forced") for m, s in SEED[:args.limit]]
+        mode = "seed:forced"
+    else:
+        cands, mode = discover(cg, limit=args.limit)
+
+    print(f"[scan] {len(cands)} candidates, source={mode}", file=sys.stderr)
+
+    reps = []
+    for i, c in enumerate(cands, 1):
+        print(f"[scan] {i}/{len(cands)} {c.symbol or c.mint[:8]}…", file=sys.stderr)
+        try:
+            rep = audit_token(cg, rpc, c.mint, symbol=c.symbol)
+        except (ApiError, RpcError) as e:
+            print(f"[scan]   skip {c.mint[:8]}: {e}", file=sys.stderr)
+            continue
+        rep["candidate_source"] = c.source
+        reps.append(rep)
+
+    if args.json:
+        print(json.dumps({"mode": mode, "reports": reps}, indent=2))
+    else:
+        print(brief(reps, mode))
+
+    if args.out:
+        _save(args.out, "scan.json", json.dumps({"mode": mode, "reports": reps}, indent=2))
+        _save(args.out, "brief.md", brief(reps, mode))
+        for r in reps:
+            tag = (r.get("symbol") or r["mint"][:8]).replace("/", "_")
+            _save(args.out, f"memo-{tag}.md", memo(r))
+        print(f"[scan] wrote {len(reps)+2} files to {args.out}/", file=sys.stderr)
+
+    return 1 if any(r.get("blocked") for r in reps) else 0
+
+
+def cmd_audit(args) -> int:
+    cg = CoinGecko(api_key=args.key)
+    rpc = SolanaRpc(url=args.rpc)
+    try:
+        rep = audit_token(cg, rpc, args.mint, symbol=args.symbol or "")
+    except (ApiError, RpcError) as e:
+        print(f"[audit] failed: {e}", file=sys.stderr)
+        return 2
+
+    text = json.dumps(rep, indent=2) if args.json else memo(rep)
+    print(text)
+    if args.out:
+        tag = (rep.get("symbol") or args.mint[:8]).replace("/", "_")
+        ext = "json" if args.json else "md"
+        print(f"[audit] wrote {_save(args.out, f'memo-{tag}.{ext}', text)}", file=sys.stderr)
+    return 1 if rep.get("blocked") else 0
+
+
+def main(argv=None) -> int:
+    p = argparse.ArgumentParser(prog="groundtruth", description=__doc__,
+                                formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--key", default=None, help="CoinGecko API key (or $COINGECKO_API_KEY)")
+    p.add_argument("--rpc", default=os.environ.get("SOLANA_RPC", "https://api.mainnet-beta.solana.com"))
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    s = sub.add_parser("scan", help="discover pools and audit them")
+    s.add_argument("--limit", type=int, default=8)
+    s.add_argument("--mode", choices=["auto", "seed"], default="auto")
+    s.add_argument("--json", action="store_true")
+    s.add_argument("--out", default="out")
+    s.set_defaults(fn=cmd_scan)
+
+    a = sub.add_parser("audit", help="full memo for one mint")
+    a.add_argument("mint")
+    a.add_argument("--symbol", default=None, help="label when the price feed is unavailable")
+    a.add_argument("--json", action="store_true")
+    a.add_argument("--out", default=None)
+    a.set_defaults(fn=cmd_audit)
+
+    args = p.parse_args(argv)
+    return args.fn(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
