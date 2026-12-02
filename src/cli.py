@@ -1,7 +1,11 @@
-"""groundtruth — on-chain-verified Solana pool scout.
+"""groundtruth — an audit of the aggregator.
+
+CoinGecko publishes a claim about a Solana token; the ledger holds the fact.
+This compares the two and reports the disagreement.
 
     python3 -m src.cli scan                # discover + audit, print brief
     python3 -m src.cli audit <mint>        # full memo for one token
+    python3 -m src.cli agent --once        # one autonomous cycle, cron-ready
     python3 -m src.cli scan --json         # machine-readable
     python3 -m src.cli scan --mode seed    # force the offline seed set
 
@@ -30,6 +34,14 @@ def _save(out: str, name: str, text: str) -> str:
 
 
 def cmd_scan(args) -> int:
+    """Discover candidates, then audit each one through the claim-vs-ledger path.
+
+    This used to call the legacy `scout.audit_token`, which only read the chain
+    and so could say "clear" about a token whose index claim was missing or
+    wrong. Two commands returning different verdicts for the same mint is a bug
+    a reader will find in the first minute, so both `scan` and `audit` now go
+    through `agent.audit_one`, and the verdict vocabulary is shared.
+    """
     cg = CoinGecko(api_key=args.key)
     rpc = SolanaRpc(url=args.rpc)
 
@@ -42,11 +54,13 @@ def cmd_scan(args) -> int:
 
     print(f"[scan] {len(cands)} candidates, source={mode}", file=sys.stderr)
 
+    from .agent import audit_one
+
     reps = []
     for i, c in enumerate(cands, 1):
         print(f"[scan] {i}/{len(cands)} {c.symbol or c.mint[:8]}…", file=sys.stderr)
         try:
-            rep = audit_token(cg, rpc, c.mint, symbol=c.symbol)
+            rep = audit_one(cg, rpc, c.mint, symbol=c.symbol)
         except (ApiError, RpcError) as e:
             print(f"[scan]   skip {c.mint[:8]}: {e}", file=sys.stderr)
             continue

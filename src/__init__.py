@@ -1,1 +1,1 @@
-"""groundtruth — Solana pool scout with on-chain verification."""
+"""groundtruth — an audit of the aggregator, over Solana."""

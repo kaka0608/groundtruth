@@ -374,7 +374,7 @@ def verdict_of(findings: list[dict], claim: dict | None = None,
 
     if worst and worst["severity"] in ("high", "medium"):
         return "caution", worst["headline"]
-    return "consistent", "No disagreement found; the open items are disclosure gaps."
+    return "consistent", "The claim and the ledger agree on every field both of them report."
 
 
 def render_brief(reports: list[dict], mode: str = "live", scanned_at: str | None = None) -> str:

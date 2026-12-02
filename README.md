@@ -215,6 +215,19 @@ export TG_TOKEN=...   TG_CHAT=...
 # or: export AGENT_WEBHOOK=https://discord.com/api/webhooks/...
 ```
 
+`.env.example` carries the same four variables with empty values. No key is
+ever committed: the repo is scanned for the key string before every push, and
+`.env` is gitignored.
+
+### Rebuild the committed dashboard
+
+`out/index.html` is the page a reader opens first, so it is committed. It is
+also reproducible from one command, which is how it stays honest:
+
+```bash
+python3 demo/build_dashboard.py    # discovers hazard tokens live, then renders
+```
+
 ---
 
 ## How Coingecko API is used
@@ -348,19 +361,22 @@ groundtruth/
 │   ├── crosscheck.py      claim vs ledger comparison, extensions, verdicts, renders
 │   ├── coingecko.py       claim plane, throttling, host auto-detect
 │   ├── solana_rpc.py      ledger plane, retry/backoff, extension classification
-│   ├── risk.py            issuer classification + scale-aware rules
-│   ├── scout.py           discovery + per-token orchestration
+│   ├── risk.py            legacy scale rules (kept: priced, held, tested)
+│   ├── scout.py           candidate discovery
 │   ├── report.py          Markdown memo, brief
 │   ├── dashboard.py       self-contained HTML
 │   └── known_assets.py    curated fallback, explicitly labelled
 ├── tests/
-│   ├── test_risk.py
-│   ├── test_crosscheck.py
+│   ├── test_risk.py       16 legacy rule tests
+│   ├── test_crosscheck.py 23 tests, incl. the two "missing ≠ match" regressions
 │   └── fixtures/          real on-chain snapshots
 ├── demo/
-│   └── demo_audit.py      the recorded demo — every number live
+│   ├── demo_audit.py      the live demo — every number from a real call
+│   ├── record_demo.py     renders the video from real command output
+│   ├── add_narration.py   TTS narration, measured against the cut
+│   └── make_shots.py      renders the screenshots from real output
 ├── screenshots/
-└── out/                   generated reports
+└── out/                   generated reports (index.html is committed)
 ```
 
 ## Licence

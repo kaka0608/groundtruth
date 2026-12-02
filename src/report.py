@@ -136,41 +136,72 @@ def memo(rep: dict) -> str:
 
 
 def brief(reps: list[dict], mode: str) -> str:
-    """Multi-token Telegram/Discord brief."""
+    """Multi-token brief for Telegram/Discord.
+
+    Accepts both shapes it can be handed:
+
+      * a crosscheck result — `{mint, symbol, verdict, claim, ledger, findings}`,
+        which is what the agent produces, and
+      * the legacy scan result — `{blocked, worst, chain, market}`.
+
+    The legacy shape used to be described here as "N blocked by on-chain
+    controls". That framing went away with the pool-scout product: an authority
+    being live was never the interesting question once CoinGecko started
+    publishing the authority itself. Both shapes are rendered through the same
+    verdict vocabulary so a brief can never contradict the memo for the same
+    token.
+    """
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    blocked = [r for r in reps if r.get("blocked")]
+
+    def verdict_of(r: dict) -> str:
+        if r.get("verdict"):
+            return r["verdict"]
+        # legacy scan rows have no verdict; blocked is the closest thing
+        if r.get("blocked"):
+            return "do not trade"
+        return "caution" if r.get("worst") in ("high", "medium") else "consistent"
+
+    buckets: dict[str, list[dict]] = {}
+    for r in reps:
+        buckets.setdefault(verdict_of(r), []).append(r)
+
     lines = [
-        f"*Solana pool scout* — {now}",
-        f"_candidates: {len(reps)} · source: {mode}_",
+        f"*groundtruth — aggregator audit* — {now}",
+        f"_{len(reps)} token(s) · source: {mode}_",
         "",
     ]
-    if blocked:
-        lines.append(f"🔴 *{len(blocked)} blocked* by on-chain controls:")
-        for r in blocked:
-            auth = (r.get("chain") or {}).get("mint_authority")
-            liq = (r.get("market") or {}).get("liquidity_usd")
-            lines.append(
-                f"  • *{r.get('symbol') or r['mint'][:6]}* — "
-                f"mint auth live, {_usd(liq)} liquidity"
-            )
+
+    # Report in descending order of what the reader should act on first.
+    for verdict, badge in (
+        ("do not trade", "🔴"),
+        ("caution", "🟡"),
+        ("inconclusive", "⚪"),
+        ("consistent", "🟢"),
+    ):
+        rows = buckets.get(verdict)
+        if not rows:
+            continue
+        lines.append(f"{badge} *{len(rows)} {verdict}*")
+        for r in rows[:8]:
+            name = r.get("symbol") or (r.get("mint") or "?")[:6]
+            bits = []
+            if r.get("critical"):
+                bits.append(f"{r['critical']} critical")
+            if r.get("extensions"):
+                bits.append(f"{r['extensions']} ext")
+            chain = r.get("chain") or {}
+            if chain.get("mint_authority"):
+                bits.append(f"mint={chain['mint_authority']}")
+            lines.append(f"  • *{name}*" + (f" — {', '.join(bits)}" if bits else ""))
         lines.append("")
 
-    clean = [r for r in reps if not r.get("blocked")]
-    if clean:
-        lines.append(f"🟢 *{len(clean)} clear* on the checks run:")
-        for r in clean[:8]:
-            liq = (r.get("market") or {}).get("liquidity_usd")
-            worst = r.get("worst")
-            mark = "⚠️" if worst in ("high", "medium") else "✅"
-            lines.append(
-                f"  {mark} *{r.get('symbol') or r['mint'][:6]}* — {_usd(liq)} liq, worst={worst}"
-            )
+    blind = buckets.get("inconclusive") or []
+    if blind:
+        lines.append(
+            f"_{len(blind)} token(s) could not be compared — a plane was "
+            f"unreadable. That is a blindness, not a pass._"
+        )
         lines.append("")
-
-    gaps = sum(len(r.get("disclosure_gaps") or []) for r in reps)
-    if gaps:
-        lines.append(f"_{gaps} disclosure gap(s) across the set — see full memos._")
-    lines.append("")
-    lines.append(f"_{ATTRIBUTION_TEXT} · {ATTRIBUTION_POWERED} · ledger via Solana RPC_")
+    lines.append(f"_{ATTRIBUTION_TEXT} · {ATTRIBUTION_POWERED}_")
     lines.append(f"_{LABEL_DISCLOSURE}_")
     return "\n".join(lines)

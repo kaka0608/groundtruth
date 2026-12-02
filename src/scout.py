@@ -1,4 +1,4 @@
-"""Scout — candidate discovery + full audit.
+"""Candidate discovery.
 
 The discovery step is deliberately cheap and the audit step is deliberately
 expensive, because they fail differently. Discovery can be wrong (a token is
