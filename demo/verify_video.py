@@ -27,16 +27,20 @@ VIDEO = os.path.join(ROOT, "demo/groundtruth-demo-narrated.mp4")
 
 # What must be on screen during each beat. Chosen to be specific enough that a
 # stale frame cannot satisfy it, and short enough to survive OCR mangling.
+# Kept in sync with the commands in record_demo.py: beats 2, 3 and 9 changed
+# output shape when the fabricated one-liners were replaced by real subcommands,
+# and the old expectations (mint=, verdict=, critical counts) no longer matched
+# the honest output.
 BEAT_EXPECT = [
     ("CONSISTENT", "USDC"),
-    ("mint=", "claim"),
-    ("verdict", "consistent"),
+    ("mint authority", "ledger"),
+    ("agree", "USDC"),
     ("BRK", "unknown"),
     ("CRITICAL", "permanentDelegate"),
     ("SI", "transferFeeConfig"),
     ("agent", "changed"),
     ("test", "ok"),
-    ("BRK", "critical"),
+    ("DO NOT TRADE",),
 ]
 
 # Phrases from the retired pool-scout product. None may appear anywhere.

@@ -169,57 +169,34 @@ USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
 
 # Every command below makes a real call. Nothing in this file may print a
 # hardcoded result — the track rules say fabricated results disqualify an entry,
-# and a `python3 -c "print(...)"` sitting in a demo is exactly that, even when
-# the text it prints happens to be true.
+# and a `python3 -c "print(...)"` sitting in the recording is exactly that, even
+# when the string it prints happens to be accurate.
 #
-# The claim is the interesting half, so beat 2 shows the actual field the index
-# returns rather than describing it.
-CLAIM_CMD = (
-    "python3 -c \"from src.coingecko import CoinGecko,SOLANA;"
-    "from src.crosscheck import extract_claim;import os;"
-    "c=extract_claim(CoinGecko(os.environ['COINGECKO_API_KEY']).token_info_full(SOLANA,'" + USDC + "'));"
-    "t=lambda v:'unknown' if v is None else ('live' if v else 'revoked');"
-    "print('  /tokens/{addr}/info -> mint=%s freeze=%s holders=%s'%(t(c['mint_authority']),t(c['freeze_authority']),format(c['holders_count'],',')))\""
-)
-
-VERDICT_CMD = (
-    "python3 -c \"import os;from src.coingecko import CoinGecko;"
-    "from src.solana_rpc import SolanaRpc;from src.agent import audit_one;"
-    "r=audit_one(CoinGecko(os.environ['COINGECKO_API_KEY']),SolanaRpc(),'" + USDC + "',symbol='USDC');"
-    "print('  verdict = %s -- %s'%(r['verdict'],r['verdict_reason']))\""
-)
-
-SUMMARY_CMD = (
-    "python3 -c \"import os;from src.coingecko import CoinGecko;"
-    "from src.solana_rpc import SolanaRpc;from src.agent import audit_one;"
-    "cg=CoinGecko(os.environ['COINGECKO_API_KEY']);rpc=SolanaRpc();"
-    "[print('  %-7s %-13s claim=%-5s ledger=%-5s critical=%d'%(s,"
-    "(r:=audit_one(cg,rpc,m,symbol=s))['verdict'],"
-    "'read' if r['claim'] else 'blind','read' if r['ledger'] else 'blind',"
-    "sum(1 for f in r['findings'] if f['severity']=='critical'))) "
-    "for m,s in [('" + USDC + "','USDC'),('" + BRKBX + "','BRK.Bx'),('" + SI + "','SI')]]\""
-)
-
+# That rule is also a readability constraint: the first attempt at fixing the
+# fabricated beats replaced them with real one-liners 450-600 characters long.
+# Honest, but they took 15-20 seconds to type in silence and left 45% of the
+# video with no narration over it. Every beat now runs a real subcommand, so the
+# commands stay short enough to read and the narration has something to sit on.
 BEATS = [
-    ("CoinGecko now publishes mint and freeze authority itself.",
-     "python3 -m src.cli audit " + USDC + " | head -14"),
-    ("So 'we read the chain' is not a product. The audit is.",
-     CLAIM_CMD),
-    ("USDC: Circle holds both authorities, the claim is accurate, verdict consistent.",
-     VERDICT_CMD),
-    ("BRK.Bx: the index has no authority claim at all.",
-     "python3 -m src.cli audit " + BRKBX + " --symbol BRK.Bx | head -12"),
-    ("The ledger says both are live, and six extensions say you may not be able to sell.",
-     "python3 -m src.cli audit " + BRKBX + " --symbol BRK.Bx | grep -E '^###|critical' | head -8"),
-    ("SI: authorities revoked, but transferFeeConfig skims every transfer.",
-     "python3 -m src.cli audit " + SI + " --symbol SI | head -11"),
-    ("It runs on cron, remembers what it saw, and reports only what changed.",
-     "python3 -m src.cli agent --once --limit 4 --out out/agent --no-notify 2>&1 | tail -3"),
-    ("A missing plane is not agreement. Two regressions pin that shut.",
-     "python3 -m unittest tests.test_crosscheck -v 2>&1 | tail -6"),
-    ("Two planes, one comparison. Every number traceable to the call that produced it.",
-     SUMMARY_CMD),
-]
+        ("CoinGecko now publishes mint and freeze authority itself.",
+         "python3 -m src.cli audit " + USDC + " | head -14"),
+        ("So 'we read the chain' is not a product. The audit is.",
+         "python3 -m src.cli audit " + USDC + " | sed -n '/^| fact/,/^$/p'"),
+        ("On USDC, every field both sides report agrees.",
+         "python3 -m src.cli audit " + USDC + " | head -5"),
+        ("BRK.Bx. The index has no authority claim to compare against.",
+         "python3 -m src.cli audit " + BRKBX + " --symbol BRK.Bx | head -12"),
+        ("But the ledger says both are live, plus six Token-2022 extensions.",
+         "python3 -m src.cli audit " + BRKBX + " --symbol BRK.Bx | grep -E '^### [0-9]'"),
+        ("SI: authorities revoked, but a transfer fee skims every transfer.",
+         "python3 -m src.cli audit " + SI + " --symbol SI | head -11"),
+        ("It runs on a schedule and reports only what changed.",
+         "python3 -m src.cli agent --once --limit 4 --out out/agent --no-notify 2>&1 | tail -3"),
+        ("A missing plane means inconclusive, never consistent.",
+         "python3 -m unittest tests.test_crosscheck -v 2>&1 | tail -6"),
+        ("Three tokens, three verdicts, every number from the call that made it.",
+         "for m in " + USDC + " " + BRKBX + " " + SI + "; do python3 -m src.cli audit $m | head -1; done"),
+    ]
 
 
 def main(argv=None) -> int:
