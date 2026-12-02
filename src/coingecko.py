@@ -2,8 +2,16 @@
 
 Two planes, deliberately kept separate:
 
-  * public  (api.coingecko.com, no key)      — the demo fallback path
-  * pro     (pro-api.coingecko.com, x-cg-pro-api-key) — hackathon Analyst key
+  * demo    (api.coingecko.com, no key or demo key)   — public fallback
+  * pro     (pro-api.coingecko.com, x-cg-pro-api-key) — paid platform
+
+Naming is a trap worth documenting once. "Pro API" is CoinGecko's *platform*
+name, not a tier. Every paid plan — Lite, Analyst, Pro, Enterprise — is served
+from pro-api.coingecko.com with the `x-cg-pro-api-key` header. So a hackathon
+Analyst key uses the Pro *host* and the Pro *header*, and that is correct. The
+tier is visible from which endpoints answer, not from the hostname: `megafilter`
+and `top_holders` are Analyst-and-above, and returning 200 on them is what
+identifies this key as Analyst rather than Lite.
 
 Every number this module returns is stamped with the endpoint that produced it,
 so the UI and the memo can attribute each figure. Attribution is a submission
@@ -81,15 +89,15 @@ class CoinGecko:
                     time.sleep(10 * (attempt + 1))
                     continue
                 if e.code == 400 and "pro-api" in detail:
-                    # Error 10010: the key is a Pro/Analyst key, but we are on
-                    # the public root. The key is fine — the host is wrong.
-                    # Switching hosts mid-flight is safe because both serve the
-                    # same /api/v3 paths.
+                    # Error 10010: this key belongs to the paid platform, but we
+                    # are on the public root. The key is fine — the host is
+                    # wrong. Applies to every paid tier (Lite/Analyst/Pro); the
+                    # hostname says nothing about which tier it is.
                     self._force_pro = True
                     continue
                 if e.code == 401:
-                    hint = ("key rejected by this host — if this is a Pro key, "
-                            "the root URL must be pro-api.coingecko.com")
+                    hint = ("key rejected by this host — a paid-tier key "
+                            "(Lite/Analyst/Pro) must use pro-api.coingecko.com")
                     raise ApiError(401, path, hint) from e
                 raise last
             except (urllib.error.URLError, TimeoutError) as e:
