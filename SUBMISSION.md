@@ -188,10 +188,29 @@ Rendered from real command output, 9 beats, 84 s:
 ## README checklist (from the rules)
 
 - [x] Setup steps — `README.md` → "Run it", zero dependencies
-- [x] `.env.example` with no real keys
-- [x] "How Coingecko API is used" section
-- [x] "How Solana is used" section
-- [x] 2–4 screenshots or GIFs — `screenshots/dashboard.png`, `cli-dangerous.png`,
-  `cli-usdc.png`, `tests.png`
-- [x] Attribution of Coingecko data wherever shown
-- [x] What was built from 1 Dec (this is a new project, so: everything)
+- [x] `.env.example` with no real keys (mode 644 so it reads on clone)
+- [x] "How Coingecko API is used" section — endpoint table + attribution + label ownership
+- [x] "How Solana is used" section — RPC method table + the Token-2022 extension table
+- [x] 2–4 screenshots — three shown in the README: `dashboard.png`,
+  `cli-dangerous.png`, `cli-usdc.png` (the other two live in `screenshots/`)
+- [x] Attribution of Coingecko data wherever shown — one source of truth in
+  `crosscheck.py`, imported by every renderer
+- [x] What was built from 1 Dec — stated explicitly: first commit `2026-12-02`,
+  so this is a new project and the clause does not apply; the five commits that
+  shaped the shipped product are listed anyway
+
+### Checked against the rules, item by item
+
+| rule | status |
+|---|---|
+| Coingecko API is a core part of the product | ✅ one of the two planes; without a key every verdict is `inconclusive` by design |
+| Uses Solana meaningfully | ✅ `getAccountInfo` jsonParsed, `getTokenLargestAccounts`, `getTokenSupply`, Token-2022 extension parsing |
+| Runs end to end, judge can run from README | ✅ verified on a clean clone with no key: 39 tests pass, `audit`/`scan` degrade to `inconclusive` instead of lying |
+| Grounded, every number traceable | ✅ the demo prints the endpoint next to each figure; nothing hardcoded |
+| Acts reliably on its own | ✅ `agent --once` / `--loop`, state file, `0 changed` on a repeat run, exit 1 only on a new critical |
+| Design and demo, clear 3-min story | ✅ 84 s narrated video, nine beats |
+| No leaked keys | ✅ full git history scanned for the key string: absent |
+| No fabricated results | ✅ the whole architecture is about refusing to treat silence as agreement; two regression tests pin it |
+| One project, one track | ✅ Long Tail only |
+| Public repo | ✅ https://github.com/kaka0608/groundtruth |
+| Demo video, viewable by anyone with the link | ⚠️ file ready, needs upload — see above |
