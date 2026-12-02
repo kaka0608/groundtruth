@@ -1,13 +1,13 @@
 # BONK — Bonk
 
-`DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263`  ·  audited 2026-12-02 09:58 UTC
+`DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263`  ·  audited 2026-12-02 10:29 UTC
 
 **NO BLOCKING FINDING** — checks passed on the evidence available below.
 
 | | |
 |---|---|
 | Issuer class | `established` _(curated registry — assertion, not measurement)_ |
-| On-chain supply | 87,994,264,218,578 BONK _(Solana RPC)_ |
+| On-chain supply | 87,994,264,218,296 BONK _(Solana RPC)_ |
 | DEX liquidity | unknown — CoinGecko returned no pool _(unavailable)_ |
 
 **Findings:** ⚪ LOW 2 · 🟢 OK 2
@@ -28,7 +28,7 @@ _Evidence:_ `reason`=token_pools: HTTP 401
 
 mintAuthority is null, so total supply is fixed. This one cannot be inflated.
 
-_Evidence:_ `supply_ui`=87994264218578.25
+_Evidence:_ `supply_ui`=87994264218296.03
 
 ### 🟢 OK — Freeze authority revoked
 

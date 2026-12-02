@@ -10,6 +10,12 @@ hackathon, AI Agents track.
 
 ![dashboard](screenshots/dashboard.png)
 
+<p align="center">
+  <img src="screenshots/cli-dangerous.png" width="47%" alt="a token with a live mint authority">
+  <img src="screenshots/cli-usdc.png" width="47%" alt="the same flag on a governed issuer">
+</p>
+<p align="center"><em>Same on-chain fact, opposite verdicts — the difference is measured issuer scale.</em></p>
+
 ---
 
 ## The problem this solves

@@ -87,6 +87,16 @@ def cmd_audit(args) -> int:
     return 1 if rep.get("blocked") else 0
 
 
+def cmd_brief(args) -> int:
+    """Render a brief from a saved scan. Lets the demo and the report path use
+    the same mixed fixture instead of depending on live discovery."""
+    from .report import brief as render_brief
+    with open(args.scan_json, encoding="utf-8") as fh:
+        scan = json.load(fh)
+    print(render_brief(scan.get("reports") or [], scan.get("mode", "saved")))
+    return 0
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="groundtruth", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -107,6 +117,10 @@ def main(argv=None) -> int:
     a.add_argument("--json", action="store_true")
     a.add_argument("--out", default=None)
     a.set_defaults(fn=cmd_audit)
+
+    b = sub.add_parser("brief", help="render a brief from a saved scan JSON")
+    b.add_argument("scan_json")
+    b.set_defaults(fn=cmd_brief)
 
     args = p.parse_args(argv)
     return args.fn(args)

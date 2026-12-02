@@ -1,6 +1,6 @@
 # WSOL — Wrapped SOL
 
-`So11111111111111111111111111111111111111112`  ·  audited 2026-12-02 10:04 UTC
+`So11111111111111111111111111111111111111112`  ·  audited 2026-12-02 10:29 UTC
 
 **NO BLOCKING FINDING** — checks passed on the evidence available below.
 
@@ -21,7 +21,7 @@ getTokenLargestAccounts returned nothing. Treat concentration as unknown, not as
 
 CoinGecko did not return pool data for this token (rate limit or no indexed pool). Depth is unknown, not zero. Do not size a position against an unknown pool.
 
-_Evidence:_ `reason`=token_pools: HTTP 401
+_Evidence:_ `reason`=token_pools: HTTP 429
 
 ### 🟢 OK — Mint authority revoked
 
