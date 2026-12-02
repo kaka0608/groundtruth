@@ -129,8 +129,9 @@ Solana token safety, and it costs one `getAccountInfo` per token server-side.
 
 ## Submission links
 
-- **Public GitHub repository:** [FILL IN after push]
-- **Demo video (≤3 min):** [FILL IN after upload]
+- **Public GitHub repository:** https://github.com/kaka0608/groundtruth
+- **Demo video (≤3 min):** [FILL IN after upload] — file ready at
+  `demo/groundtruth-demo.mp4` (51 s, 2.8 MB, 1600×1000 H.264)
 - **Live app / demo:** the dashboard is a static HTML file in the repo
   (`out/index.html`); the runnable artefact is the CLI, so the repo link covers it.
 
