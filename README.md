@@ -65,6 +65,37 @@ nothing in the aggregated payload says so.
 Both tokens were found by scanning live feeds, not chosen by hand. `BRK.Bx` came
 from `trending_pools`, `SI` from `megafilter`.
 
+![The dashboard: two planes side by side, with the extensions the claim cannot express](screenshots/dashboard.png)
+
+The same two cases in the terminal, where the memo is rendered:
+
+![BRK.Bx — six critical Token-2022 findings, verdict do not trade](screenshots/cli-dangerous.png)
+
+And the control that keeps the tool honest — USDC, where the claim is correct
+and the verdict is consistent. A tool that flagged USDC would be worthless:
+
+![USDC — claim and ledger agree, verdict consistent](screenshots/cli-usdc.png)
+
+---
+
+## Built during the hackathon
+
+The first commit is dated **2026-12-02**, inside the build window (from 1 Dec).
+This is a new project, not an existing one with a feature bolted on, so no
+separate "what was added since 1 Dec" section applies. For completeness, the
+work done after the first commit that shaped the shipped product:
+
+| commit | what changed |
+|---|---|
+| `adfc80f` | the agent: claim-vs-ledger comparison, stateful, exit-code alarm |
+| `eb0aebd` | read Token-2022 extensions instead of disclaiming them |
+| `0edf7e9` | replaced the demo with a live aggregator audit |
+| `303d52d` | re-recorded the video against the current code, added narration |
+| `0cd9e9a` | one verdict vocabulary; removed the retired product's wording |
+
+The retired product is not hidden: the "Why this exists, and why it changed
+shape" section above explains what it originally was and why the premise broke.
+
 ---
 
 ## The rule the whole codebase is built around
