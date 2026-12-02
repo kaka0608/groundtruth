@@ -1,18 +1,18 @@
-*groundtruth* — aggregator audit · 2026-12-02 12:33 UTC
+*groundtruth* — aggregator audit · 2026-12-02 12:34 UTC
 _scanned 12 · source live:new_pools_
 
 ⚪ *1 inconclusive* — one plane was unreadable:
-  • *BUTTHOLE* — Both sources answered but neither carried a usable authority field, so they were never actually comp
+  • *AUSCRAWL* — Both sources answered but neither carried a usable authority field, so they were never actually comp
 
 🟢 *11 consistent* — index and ledger agree:
-  ✅ *ATCM*
-  ✅ *Jiew*
-  ✅ *STENKS*
-  ✅ *GNB*
-  ✅ *QUIZ*
+  ✅ *Jellykit*
+  ✅ *BI*
+  ✅ *Yoyo*
+  ✅ *Wcy*
   ✅ *GLV*
-  ✅ *Forever*
-  ✅ *PAYDAY*
+  ✅ *Bepin*
+  ✅ *TRUMPYAHU*
+  ✅ *GINGO*
 
 _14 finding(s) total. Full memo per token in the run output._
 

@@ -269,12 +269,12 @@ def compare(claim: dict, ledger: dict, mint: str, symbol: str = "") -> list[dict
     for hz in (ext.get("hazards") or []):
         out.append(_finding(
             f"audit.token2022_{_snake(hz['extension'])}", "critical",
-            f"Token-2022 {hz['extension']} can restrict holders after purchase",
-            f"The mint carries the `{hz['extension']}` extension: {hz['hazard']}. "
-            "This is invisible to an authority-only view — mint and freeze "
-            "authority can both be revoked and the token still cannot be freely "
-            "sold. CoinGecko's /info does not report Token-2022 extensions, so "
-            "this finding comes from the ledger alone.",
+            f"Token-2022 {hz['extension']}: {hz['hazard']}",
+            f"The mint carries the `{hz['extension']}` extension, which means "
+            f"{hz['hazard']}. This is invisible to an authority-only view — mint "
+            "and freeze authority can both be revoked and the token can still be "
+            "restricted in ways the aggregator's /info does not report. This "
+            "finding comes from the ledger alone.",
             claim.get("source"), ledger.get("source"),
             {"extension": hz["extension"], "hazard": hz["hazard"], "state": hz.get("state")},
         ))

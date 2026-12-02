@@ -1,10 +1,10 @@
 {
   "mode": "live:new_pools",
-  "scanned_at": "20261202T123348Z",
+  "scanned_at": "20261202T123448Z",
   "reports": [
     {
-      "mint": "EsRGNyNhfhLqxcJubXBrEfsfeUQ4LHv6gToZkuGhpump",
-      "symbol": "ATCM",
+      "mint": "7mDEsEkj3HsEXU9c1jK4YTb3sP1nuKmpJcKguQMaUUTz",
+      "symbol": "Jellykit",
       "verdict": "consistent",
       "verdict_reason": "No disagreement found; the open items are disclosure gaps.",
       "claim": {
@@ -13,11 +13,11 @@
         "freeze_authority": false,
         "holders_count": null,
         "top10_pct": null,
-        "gt_score": 19.74025974025974,
+        "gt_score": null,
         "developer_holding_pct": 0.0,
         "is_honeypot": "unknown",
-        "name": "Authority Cartman",
-        "symbol": "ATCM",
+        "name": "Jellykit",
+        "symbol": "Jellykit",
         "holders_last_updated": null
       },
       "ledger": {
@@ -26,7 +26,7 @@
         "freeze_authority": false,
         "mint_authority_key": null,
         "freeze_authority_key": null,
-        "supply_ui": 1000000000.0,
+        "supply_ui": 999982605.793616,
         "decimals": 6,
         "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
         "parsed": true,
@@ -55,451 +55,17 @@
             ]
           },
           "owner": "groundtruth",
-          "mint": "EsRGNyNhfhLqxcJubXBrEfsfeUQ4LHv6gToZkuGhpump",
-          "symbol": "ATCM"
+          "mint": "7mDEsEkj3HsEXU9c1jK4YTb3sP1nuKmpJcKguQMaUUTz",
+          "symbol": "Jellykit"
         }
       ],
       "capability_gaps": [],
-      "scanned_at": "2026-12-02T12:33:37.736357+00:00",
+      "scanned_at": "2026-12-02T12:34:38.272550+00:00",
       "is_new": true,
       "changed": false
     },
     {
-      "mint": "BHNTyDXM453QRHng7v3AVruQALtmkvtpaMF2PhQNyaJe",
-      "symbol": "Jiew",
-      "verdict": "consistent",
-      "verdict_reason": "No disagreement found; the open items are disclosure gaps.",
-      "claim": {
-        "source": "coingecko:/onchain/tokens/info",
-        "mint_authority": false,
-        "freeze_authority": false,
-        "holders_count": null,
-        "top10_pct": null,
-        "gt_score": 20.77922077922078,
-        "developer_holding_pct": 0.0,
-        "is_honeypot": "unknown",
-        "name": "\u05d2'\u05d9\u05d5\u05d5",
-        "symbol": "Jiew",
-        "holders_last_updated": null
-      },
-      "ledger": {
-        "source": "solana:getAccountInfo",
-        "mint_authority": false,
-        "freeze_authority": false,
-        "mint_authority_key": null,
-        "freeze_authority_key": null,
-        "supply_ui": 1000000000.0,
-        "decimals": 6,
-        "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
-        "parsed": true,
-        "extensions": {
-          "present": [
-            "metadataPointer",
-            "tokenMetadata"
-          ],
-          "hazards": [],
-          "unknown": []
-        }
-      },
-      "findings": [
-        {
-          "rule": "audit.token2022_extensions",
-          "severity": "info",
-          "headline": "Token-2022 mint \u2014 extensions inspected and found benign",
-          "detail": "The mint uses the Token-2022 program and carries only extensions that do not restrict transfers (metadataPointer, tokenMetadata). This differs from the earlier version of this audit, which disclaimed Token-2022 without reading it.",
-          "claim": "coingecko:/onchain/tokens/info",
-          "ledger": "solana:getAccountInfo",
-          "evidence": {
-            "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
-            "extensions": [
-              "metadataPointer",
-              "tokenMetadata"
-            ]
-          },
-          "owner": "groundtruth",
-          "mint": "BHNTyDXM453QRHng7v3AVruQALtmkvtpaMF2PhQNyaJe",
-          "symbol": "Jiew"
-        }
-      ],
-      "capability_gaps": [],
-      "scanned_at": "2026-12-02T12:33:38.744558+00:00",
-      "is_new": true,
-      "changed": false
-    },
-    {
-      "mint": "5gzjEEAfvGgLHNQ2r8cfFHioanBoqXBM9edC1KZhpump",
-      "symbol": "STENKS",
-      "verdict": "consistent",
-      "verdict_reason": "No disagreement found; the open items are disclosure gaps.",
-      "claim": {
-        "source": "coingecko:/onchain/tokens/info",
-        "mint_authority": false,
-        "freeze_authority": false,
-        "holders_count": null,
-        "top10_pct": null,
-        "gt_score": 19.74025974025974,
-        "developer_holding_pct": 0.0,
-        "is_honeypot": "unknown",
-        "name": "STENKS",
-        "symbol": "STENKS",
-        "holders_last_updated": null
-      },
-      "ledger": {
-        "source": "solana:getAccountInfo",
-        "mint_authority": false,
-        "freeze_authority": false,
-        "mint_authority_key": null,
-        "freeze_authority_key": null,
-        "supply_ui": 2000000000.0,
-        "decimals": 6,
-        "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
-        "parsed": true,
-        "extensions": {
-          "present": [
-            "metadataPointer",
-            "tokenMetadata"
-          ],
-          "hazards": [],
-          "unknown": []
-        }
-      },
-      "findings": [
-        {
-          "rule": "audit.token2022_extensions",
-          "severity": "info",
-          "headline": "Token-2022 mint \u2014 extensions inspected and found benign",
-          "detail": "The mint uses the Token-2022 program and carries only extensions that do not restrict transfers (metadataPointer, tokenMetadata). This differs from the earlier version of this audit, which disclaimed Token-2022 without reading it.",
-          "claim": "coingecko:/onchain/tokens/info",
-          "ledger": "solana:getAccountInfo",
-          "evidence": {
-            "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
-            "extensions": [
-              "metadataPointer",
-              "tokenMetadata"
-            ]
-          },
-          "owner": "groundtruth",
-          "mint": "5gzjEEAfvGgLHNQ2r8cfFHioanBoqXBM9edC1KZhpump",
-          "symbol": "STENKS"
-        }
-      ],
-      "capability_gaps": [],
-      "scanned_at": "2026-12-02T12:33:39.929980+00:00",
-      "is_new": true,
-      "changed": false
-    },
-    {
-      "mint": "A9h7tSwf5maSAxJhDc8ANszFkTiwWoyr9LEfQJhPpump",
-      "symbol": "GNB",
-      "verdict": "consistent",
-      "verdict_reason": "No disagreement found; the open items are disclosure gaps.",
-      "claim": {
-        "source": "coingecko:/onchain/tokens/info",
-        "mint_authority": false,
-        "freeze_authority": false,
-        "holders_count": null,
-        "top10_pct": null,
-        "gt_score": 19.74025974025974,
-        "developer_holding_pct": 0.0,
-        "is_honeypot": "unknown",
-        "name": "GainBro",
-        "symbol": "GNB",
-        "holders_last_updated": null
-      },
-      "ledger": {
-        "source": "solana:getAccountInfo",
-        "mint_authority": false,
-        "freeze_authority": false,
-        "mint_authority_key": null,
-        "freeze_authority_key": null,
-        "supply_ui": 2000000000.0,
-        "decimals": 6,
-        "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
-        "parsed": true,
-        "extensions": {
-          "present": [
-            "metadataPointer",
-            "tokenMetadata"
-          ],
-          "hazards": [],
-          "unknown": []
-        }
-      },
-      "findings": [
-        {
-          "rule": "audit.token2022_extensions",
-          "severity": "info",
-          "headline": "Token-2022 mint \u2014 extensions inspected and found benign",
-          "detail": "The mint uses the Token-2022 program and carries only extensions that do not restrict transfers (metadataPointer, tokenMetadata). This differs from the earlier version of this audit, which disclaimed Token-2022 without reading it.",
-          "claim": "coingecko:/onchain/tokens/info",
-          "ledger": "solana:getAccountInfo",
-          "evidence": {
-            "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
-            "extensions": [
-              "metadataPointer",
-              "tokenMetadata"
-            ]
-          },
-          "owner": "groundtruth",
-          "mint": "A9h7tSwf5maSAxJhDc8ANszFkTiwWoyr9LEfQJhPpump",
-          "symbol": "GNB"
-        }
-      ],
-      "capability_gaps": [],
-      "scanned_at": "2026-12-02T12:33:40.930690+00:00",
-      "is_new": true,
-      "changed": false
-    },
-    {
-      "mint": "426VSPZJecN4zbyhQUyMrp5wz9yVKCwCJAa3BpDfpump",
-      "symbol": "QUIZ",
-      "verdict": "consistent",
-      "verdict_reason": "No disagreement found; the open items are disclosure gaps.",
-      "claim": {
-        "source": "coingecko:/onchain/tokens/info",
-        "mint_authority": false,
-        "freeze_authority": false,
-        "holders_count": null,
-        "top10_pct": null,
-        "gt_score": 19.74025974025974,
-        "developer_holding_pct": 0.0,
-        "is_honeypot": "unknown",
-        "name": "QUIZ",
-        "symbol": "QUIZ",
-        "holders_last_updated": null
-      },
-      "ledger": {
-        "source": "solana:getAccountInfo",
-        "mint_authority": false,
-        "freeze_authority": false,
-        "mint_authority_key": null,
-        "freeze_authority_key": null,
-        "supply_ui": 2000000000.0,
-        "decimals": 6,
-        "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
-        "parsed": true,
-        "extensions": {
-          "present": [
-            "metadataPointer",
-            "tokenMetadata"
-          ],
-          "hazards": [],
-          "unknown": []
-        }
-      },
-      "findings": [
-        {
-          "rule": "audit.token2022_extensions",
-          "severity": "info",
-          "headline": "Token-2022 mint \u2014 extensions inspected and found benign",
-          "detail": "The mint uses the Token-2022 program and carries only extensions that do not restrict transfers (metadataPointer, tokenMetadata). This differs from the earlier version of this audit, which disclaimed Token-2022 without reading it.",
-          "claim": "coingecko:/onchain/tokens/info",
-          "ledger": "solana:getAccountInfo",
-          "evidence": {
-            "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
-            "extensions": [
-              "metadataPointer",
-              "tokenMetadata"
-            ]
-          },
-          "owner": "groundtruth",
-          "mint": "426VSPZJecN4zbyhQUyMrp5wz9yVKCwCJAa3BpDfpump",
-          "symbol": "QUIZ"
-        }
-      ],
-      "capability_gaps": [],
-      "scanned_at": "2026-12-02T12:33:41.918569+00:00",
-      "is_new": true,
-      "changed": false
-    },
-    {
-      "mint": "FadV86vUZG8hDsGJPnSNY89ERFtcnXbPRAnMNKc8pump",
-      "symbol": "GLV",
-      "verdict": "consistent",
-      "verdict_reason": "No disagreement found; the open items are disclosure gaps.",
-      "claim": {
-        "source": "coingecko:/onchain/tokens/info",
-        "mint_authority": false,
-        "freeze_authority": false,
-        "holders_count": null,
-        "top10_pct": null,
-        "gt_score": 19.74025974025974,
-        "developer_holding_pct": 0.0,
-        "is_honeypot": "unknown",
-        "name": "GLOVA",
-        "symbol": "GLV",
-        "holders_last_updated": null
-      },
-      "ledger": {
-        "source": "solana:getAccountInfo",
-        "mint_authority": false,
-        "freeze_authority": false,
-        "mint_authority_key": null,
-        "freeze_authority_key": null,
-        "supply_ui": 2000000000.0,
-        "decimals": 6,
-        "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
-        "parsed": true,
-        "extensions": {
-          "present": [
-            "metadataPointer",
-            "tokenMetadata"
-          ],
-          "hazards": [],
-          "unknown": []
-        }
-      },
-      "findings": [
-        {
-          "rule": "audit.token2022_extensions",
-          "severity": "info",
-          "headline": "Token-2022 mint \u2014 extensions inspected and found benign",
-          "detail": "The mint uses the Token-2022 program and carries only extensions that do not restrict transfers (metadataPointer, tokenMetadata). This differs from the earlier version of this audit, which disclaimed Token-2022 without reading it.",
-          "claim": "coingecko:/onchain/tokens/info",
-          "ledger": "solana:getAccountInfo",
-          "evidence": {
-            "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
-            "extensions": [
-              "metadataPointer",
-              "tokenMetadata"
-            ]
-          },
-          "owner": "groundtruth",
-          "mint": "FadV86vUZG8hDsGJPnSNY89ERFtcnXbPRAnMNKc8pump",
-          "symbol": "GLV"
-        }
-      ],
-      "capability_gaps": [],
-      "scanned_at": "2026-12-02T12:33:42.836664+00:00",
-      "is_new": true,
-      "changed": false
-    },
-    {
-      "mint": "71HMYSWn7Arfkds37fdPsn2Tk89oCCxvrpuBtVsTmWBa",
-      "symbol": "Forever",
-      "verdict": "consistent",
-      "verdict_reason": "No disagreement found; the open items are disclosure gaps.",
-      "claim": {
-        "source": "coingecko:/onchain/tokens/info",
-        "mint_authority": false,
-        "freeze_authority": false,
-        "holders_count": null,
-        "top10_pct": null,
-        "gt_score": 21.818181818181817,
-        "developer_holding_pct": 0.0,
-        "is_honeypot": "unknown",
-        "name": "One Coin To Hold Forever",
-        "symbol": "Forever",
-        "holders_last_updated": null
-      },
-      "ledger": {
-        "source": "solana:getAccountInfo",
-        "mint_authority": false,
-        "freeze_authority": false,
-        "mint_authority_key": null,
-        "freeze_authority_key": null,
-        "supply_ui": 999564836.306458,
-        "decimals": 6,
-        "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
-        "parsed": true,
-        "extensions": {
-          "present": [
-            "metadataPointer",
-            "tokenMetadata"
-          ],
-          "hazards": [],
-          "unknown": []
-        }
-      },
-      "findings": [
-        {
-          "rule": "audit.token2022_extensions",
-          "severity": "info",
-          "headline": "Token-2022 mint \u2014 extensions inspected and found benign",
-          "detail": "The mint uses the Token-2022 program and carries only extensions that do not restrict transfers (metadataPointer, tokenMetadata). This differs from the earlier version of this audit, which disclaimed Token-2022 without reading it.",
-          "claim": "coingecko:/onchain/tokens/info",
-          "ledger": "solana:getAccountInfo",
-          "evidence": {
-            "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
-            "extensions": [
-              "metadataPointer",
-              "tokenMetadata"
-            ]
-          },
-          "owner": "groundtruth",
-          "mint": "71HMYSWn7Arfkds37fdPsn2Tk89oCCxvrpuBtVsTmWBa",
-          "symbol": "Forever"
-        }
-      ],
-      "capability_gaps": [],
-      "scanned_at": "2026-12-02T12:33:43.836325+00:00",
-      "is_new": true,
-      "changed": false
-    },
-    {
-      "mint": "6tcZXpDHrrRt426jU1V2UiZ9KDwaE8GWE7xSBRPtpump",
-      "symbol": "PAYDAY",
-      "verdict": "consistent",
-      "verdict_reason": "No disagreement found; the open items are disclosure gaps.",
-      "claim": {
-        "source": "coingecko:/onchain/tokens/info",
-        "mint_authority": false,
-        "freeze_authority": false,
-        "holders_count": null,
-        "top10_pct": null,
-        "gt_score": 21.818181818181817,
-        "developer_holding_pct": 0.0,
-        "is_honeypot": "unknown",
-        "name": "PAYDAY",
-        "symbol": "PAYDAY",
-        "holders_last_updated": null
-      },
-      "ledger": {
-        "source": "solana:getAccountInfo",
-        "mint_authority": false,
-        "freeze_authority": false,
-        "mint_authority_key": null,
-        "freeze_authority_key": null,
-        "supply_ui": 1000000000.0,
-        "decimals": 6,
-        "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
-        "parsed": true,
-        "extensions": {
-          "present": [
-            "metadataPointer",
-            "tokenMetadata"
-          ],
-          "hazards": [],
-          "unknown": []
-        }
-      },
-      "findings": [
-        {
-          "rule": "audit.token2022_extensions",
-          "severity": "info",
-          "headline": "Token-2022 mint \u2014 extensions inspected and found benign",
-          "detail": "The mint uses the Token-2022 program and carries only extensions that do not restrict transfers (metadataPointer, tokenMetadata). This differs from the earlier version of this audit, which disclaimed Token-2022 without reading it.",
-          "claim": "coingecko:/onchain/tokens/info",
-          "ledger": "solana:getAccountInfo",
-          "evidence": {
-            "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
-            "extensions": [
-              "metadataPointer",
-              "tokenMetadata"
-            ]
-          },
-          "owner": "groundtruth",
-          "mint": "6tcZXpDHrrRt426jU1V2UiZ9KDwaE8GWE7xSBRPtpump",
-          "symbol": "PAYDAY"
-        }
-      ],
-      "capability_gaps": [],
-      "scanned_at": "2026-12-02T12:33:44.768291+00:00",
-      "is_new": true,
-      "changed": false
-    },
-    {
-      "mint": "DatGMmzhAUAbYr8h33DWHZZoWUo4wiBqBiJwa1R1pump",
+      "mint": "BPKaKaiYKw5udGcQPQBcXW9EipiyyCFCRmByFNUepump",
       "symbol": "BI",
       "verdict": "consistent",
       "verdict_reason": "No disagreement found; the open items are disclosure gaps.",
@@ -551,18 +117,576 @@
             ]
           },
           "owner": "groundtruth",
-          "mint": "DatGMmzhAUAbYr8h33DWHZZoWUo4wiBqBiJwa1R1pump",
+          "mint": "BPKaKaiYKw5udGcQPQBcXW9EipiyyCFCRmByFNUepump",
           "symbol": "BI"
         }
       ],
       "capability_gaps": [],
-      "scanned_at": "2026-12-02T12:33:45.719006+00:00",
+      "scanned_at": "2026-12-02T12:34:39.201878+00:00",
       "is_new": true,
       "changed": false
     },
     {
-      "mint": "okBPxZAHjE22wGuioF3qHNb3zrJAGt26tGR8bdaL8R1",
-      "symbol": "BUTTHOLE",
+      "mint": "BaaVyYf6knhex8KEbFutK8Pd9oJKDbzJJ3zd5GyNpump",
+      "symbol": "Yoyo",
+      "verdict": "consistent",
+      "verdict_reason": "No disagreement found; the open items are disclosure gaps.",
+      "claim": {
+        "source": "coingecko:/onchain/tokens/info",
+        "mint_authority": false,
+        "freeze_authority": false,
+        "holders_count": null,
+        "top10_pct": null,
+        "gt_score": 21.818181818181817,
+        "developer_holding_pct": 0.0,
+        "is_honeypot": "unknown",
+        "name": "The Sulking Cat",
+        "symbol": "Yoyo",
+        "holders_last_updated": null
+      },
+      "ledger": {
+        "source": "solana:getAccountInfo",
+        "mint_authority": false,
+        "freeze_authority": false,
+        "mint_authority_key": null,
+        "freeze_authority_key": null,
+        "supply_ui": 1000000000.0,
+        "decimals": 6,
+        "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+        "parsed": true,
+        "extensions": {
+          "present": [
+            "metadataPointer",
+            "tokenMetadata"
+          ],
+          "hazards": [],
+          "unknown": []
+        }
+      },
+      "findings": [
+        {
+          "rule": "audit.token2022_extensions",
+          "severity": "info",
+          "headline": "Token-2022 mint \u2014 extensions inspected and found benign",
+          "detail": "The mint uses the Token-2022 program and carries only extensions that do not restrict transfers (metadataPointer, tokenMetadata). This differs from the earlier version of this audit, which disclaimed Token-2022 without reading it.",
+          "claim": "coingecko:/onchain/tokens/info",
+          "ledger": "solana:getAccountInfo",
+          "evidence": {
+            "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+            "extensions": [
+              "metadataPointer",
+              "tokenMetadata"
+            ]
+          },
+          "owner": "groundtruth",
+          "mint": "BaaVyYf6knhex8KEbFutK8Pd9oJKDbzJJ3zd5GyNpump",
+          "symbol": "Yoyo"
+        }
+      ],
+      "capability_gaps": [],
+      "scanned_at": "2026-12-02T12:34:40.146894+00:00",
+      "is_new": true,
+      "changed": false
+    },
+    {
+      "mint": "3tRCANZsgbftGfZpJmiZESAdhCiZxmJ24ANtidzupump",
+      "symbol": "Wcy",
+      "verdict": "consistent",
+      "verdict_reason": "No disagreement found; the open items are disclosure gaps.",
+      "claim": {
+        "source": "coingecko:/onchain/tokens/info",
+        "mint_authority": false,
+        "freeze_authority": false,
+        "holders_count": null,
+        "top10_pct": null,
+        "gt_score": 19.74025974025974,
+        "developer_holding_pct": 0.0,
+        "is_honeypot": "unknown",
+        "name": "Warren Currency",
+        "symbol": "Wcy",
+        "holders_last_updated": null
+      },
+      "ledger": {
+        "source": "solana:getAccountInfo",
+        "mint_authority": false,
+        "freeze_authority": false,
+        "mint_authority_key": null,
+        "freeze_authority_key": null,
+        "supply_ui": 1000000000.0,
+        "decimals": 6,
+        "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+        "parsed": true,
+        "extensions": {
+          "present": [
+            "metadataPointer",
+            "tokenMetadata"
+          ],
+          "hazards": [],
+          "unknown": []
+        }
+      },
+      "findings": [
+        {
+          "rule": "audit.token2022_extensions",
+          "severity": "info",
+          "headline": "Token-2022 mint \u2014 extensions inspected and found benign",
+          "detail": "The mint uses the Token-2022 program and carries only extensions that do not restrict transfers (metadataPointer, tokenMetadata). This differs from the earlier version of this audit, which disclaimed Token-2022 without reading it.",
+          "claim": "coingecko:/onchain/tokens/info",
+          "ledger": "solana:getAccountInfo",
+          "evidence": {
+            "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+            "extensions": [
+              "metadataPointer",
+              "tokenMetadata"
+            ]
+          },
+          "owner": "groundtruth",
+          "mint": "3tRCANZsgbftGfZpJmiZESAdhCiZxmJ24ANtidzupump",
+          "symbol": "Wcy"
+        }
+      ],
+      "capability_gaps": [],
+      "scanned_at": "2026-12-02T12:34:41.021367+00:00",
+      "is_new": true,
+      "changed": false
+    },
+    {
+      "mint": "Hb1mmnKTcLRPL5HDe71GrpGXCrwDNr8JgTFyRSDTpump",
+      "symbol": "GLV",
+      "verdict": "consistent",
+      "verdict_reason": "No disagreement found; the open items are disclosure gaps.",
+      "claim": {
+        "source": "coingecko:/onchain/tokens/info",
+        "mint_authority": false,
+        "freeze_authority": false,
+        "holders_count": null,
+        "top10_pct": null,
+        "gt_score": 19.74025974025974,
+        "developer_holding_pct": 0.0,
+        "is_honeypot": "unknown",
+        "name": "GLOVA",
+        "symbol": "GLV",
+        "holders_last_updated": null
+      },
+      "ledger": {
+        "source": "solana:getAccountInfo",
+        "mint_authority": false,
+        "freeze_authority": false,
+        "mint_authority_key": null,
+        "freeze_authority_key": null,
+        "supply_ui": 2000000000.0,
+        "decimals": 6,
+        "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+        "parsed": true,
+        "extensions": {
+          "present": [
+            "metadataPointer",
+            "tokenMetadata"
+          ],
+          "hazards": [],
+          "unknown": []
+        }
+      },
+      "findings": [
+        {
+          "rule": "audit.token2022_extensions",
+          "severity": "info",
+          "headline": "Token-2022 mint \u2014 extensions inspected and found benign",
+          "detail": "The mint uses the Token-2022 program and carries only extensions that do not restrict transfers (metadataPointer, tokenMetadata). This differs from the earlier version of this audit, which disclaimed Token-2022 without reading it.",
+          "claim": "coingecko:/onchain/tokens/info",
+          "ledger": "solana:getAccountInfo",
+          "evidence": {
+            "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+            "extensions": [
+              "metadataPointer",
+              "tokenMetadata"
+            ]
+          },
+          "owner": "groundtruth",
+          "mint": "Hb1mmnKTcLRPL5HDe71GrpGXCrwDNr8JgTFyRSDTpump",
+          "symbol": "GLV"
+        }
+      ],
+      "capability_gaps": [],
+      "scanned_at": "2026-12-02T12:34:41.919144+00:00",
+      "is_new": true,
+      "changed": false
+    },
+    {
+      "mint": "GcZVaq35LufT8BmmFn2yd57b8qZ3RNC3gML2bUCehXdP",
+      "symbol": "Bepin",
+      "verdict": "consistent",
+      "verdict_reason": "No disagreement found; the open items are disclosure gaps.",
+      "claim": {
+        "source": "coingecko:/onchain/tokens/info",
+        "mint_authority": false,
+        "freeze_authority": false,
+        "holders_count": null,
+        "top10_pct": null,
+        "gt_score": 21.818181818181817,
+        "developer_holding_pct": 0.0,
+        "is_honeypot": "unknown",
+        "name": "Pinhead",
+        "symbol": "Bepin",
+        "holders_last_updated": null
+      },
+      "ledger": {
+        "source": "solana:getAccountInfo",
+        "mint_authority": false,
+        "freeze_authority": false,
+        "mint_authority_key": null,
+        "freeze_authority_key": null,
+        "supply_ui": 1000000000.0,
+        "decimals": 6,
+        "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+        "parsed": true,
+        "extensions": {
+          "present": [
+            "metadataPointer",
+            "tokenMetadata"
+          ],
+          "hazards": [],
+          "unknown": []
+        }
+      },
+      "findings": [
+        {
+          "rule": "audit.token2022_extensions",
+          "severity": "info",
+          "headline": "Token-2022 mint \u2014 extensions inspected and found benign",
+          "detail": "The mint uses the Token-2022 program and carries only extensions that do not restrict transfers (metadataPointer, tokenMetadata). This differs from the earlier version of this audit, which disclaimed Token-2022 without reading it.",
+          "claim": "coingecko:/onchain/tokens/info",
+          "ledger": "solana:getAccountInfo",
+          "evidence": {
+            "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+            "extensions": [
+              "metadataPointer",
+              "tokenMetadata"
+            ]
+          },
+          "owner": "groundtruth",
+          "mint": "GcZVaq35LufT8BmmFn2yd57b8qZ3RNC3gML2bUCehXdP",
+          "symbol": "Bepin"
+        }
+      ],
+      "capability_gaps": [],
+      "scanned_at": "2026-12-02T12:34:42.817110+00:00",
+      "is_new": true,
+      "changed": false
+    },
+    {
+      "mint": "JDv8QHw6xmMRPAMtcSSYuHpq5mHxSm271syEg7Expump",
+      "symbol": "TRUMPYAHU",
+      "verdict": "consistent",
+      "verdict_reason": "No disagreement found; the open items are disclosure gaps.",
+      "claim": {
+        "source": "coingecko:/onchain/tokens/info",
+        "mint_authority": false,
+        "freeze_authority": false,
+        "holders_count": null,
+        "top10_pct": null,
+        "gt_score": 20.77922077922078,
+        "developer_holding_pct": 0.0,
+        "is_honeypot": "unknown",
+        "name": "TrumpYahu",
+        "symbol": "TRUMPYAHU",
+        "holders_last_updated": null
+      },
+      "ledger": {
+        "source": "solana:getAccountInfo",
+        "mint_authority": false,
+        "freeze_authority": false,
+        "mint_authority_key": null,
+        "freeze_authority_key": null,
+        "supply_ui": 2000000000.0,
+        "decimals": 6,
+        "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+        "parsed": true,
+        "extensions": {
+          "present": [
+            "metadataPointer",
+            "tokenMetadata"
+          ],
+          "hazards": [],
+          "unknown": []
+        }
+      },
+      "findings": [
+        {
+          "rule": "audit.token2022_extensions",
+          "severity": "info",
+          "headline": "Token-2022 mint \u2014 extensions inspected and found benign",
+          "detail": "The mint uses the Token-2022 program and carries only extensions that do not restrict transfers (metadataPointer, tokenMetadata). This differs from the earlier version of this audit, which disclaimed Token-2022 without reading it.",
+          "claim": "coingecko:/onchain/tokens/info",
+          "ledger": "solana:getAccountInfo",
+          "evidence": {
+            "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+            "extensions": [
+              "metadataPointer",
+              "tokenMetadata"
+            ]
+          },
+          "owner": "groundtruth",
+          "mint": "JDv8QHw6xmMRPAMtcSSYuHpq5mHxSm271syEg7Expump",
+          "symbol": "TRUMPYAHU"
+        }
+      ],
+      "capability_gaps": [],
+      "scanned_at": "2026-12-02T12:34:43.823685+00:00",
+      "is_new": true,
+      "changed": false
+    },
+    {
+      "mint": "7mz6JtfTN2n5DiQC5nvuFsdAYnMkGLGo66JczgAxpump",
+      "symbol": "GINGO",
+      "verdict": "consistent",
+      "verdict_reason": "No disagreement found; the open items are disclosure gaps.",
+      "claim": {
+        "source": "coingecko:/onchain/tokens/info",
+        "mint_authority": false,
+        "freeze_authority": false,
+        "holders_count": null,
+        "top10_pct": null,
+        "gt_score": 19.74025974025974,
+        "developer_holding_pct": 0.0,
+        "is_honeypot": "unknown",
+        "name": "Gingo",
+        "symbol": "GINGO",
+        "holders_last_updated": null
+      },
+      "ledger": {
+        "source": "solana:getAccountInfo",
+        "mint_authority": false,
+        "freeze_authority": false,
+        "mint_authority_key": null,
+        "freeze_authority_key": null,
+        "supply_ui": 2000000000.0,
+        "decimals": 6,
+        "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+        "parsed": true,
+        "extensions": {
+          "present": [
+            "metadataPointer",
+            "tokenMetadata"
+          ],
+          "hazards": [],
+          "unknown": []
+        }
+      },
+      "findings": [
+        {
+          "rule": "audit.token2022_extensions",
+          "severity": "info",
+          "headline": "Token-2022 mint \u2014 extensions inspected and found benign",
+          "detail": "The mint uses the Token-2022 program and carries only extensions that do not restrict transfers (metadataPointer, tokenMetadata). This differs from the earlier version of this audit, which disclaimed Token-2022 without reading it.",
+          "claim": "coingecko:/onchain/tokens/info",
+          "ledger": "solana:getAccountInfo",
+          "evidence": {
+            "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+            "extensions": [
+              "metadataPointer",
+              "tokenMetadata"
+            ]
+          },
+          "owner": "groundtruth",
+          "mint": "7mz6JtfTN2n5DiQC5nvuFsdAYnMkGLGo66JczgAxpump",
+          "symbol": "GINGO"
+        }
+      ],
+      "capability_gaps": [],
+      "scanned_at": "2026-12-02T12:34:44.767492+00:00",
+      "is_new": true,
+      "changed": false
+    },
+    {
+      "mint": "JCWBxMKPQ6bHFmSadZ61Pv9pnS3Eqeagjt3btM3Apump",
+      "symbol": "BI",
+      "verdict": "consistent",
+      "verdict_reason": "No disagreement found; the open items are disclosure gaps.",
+      "claim": {
+        "source": "coingecko:/onchain/tokens/info",
+        "mint_authority": false,
+        "freeze_authority": false,
+        "holders_count": null,
+        "top10_pct": null,
+        "gt_score": 19.74025974025974,
+        "developer_holding_pct": 0.0,
+        "is_honeypot": "unknown",
+        "name": "Buffet Inu",
+        "symbol": "BI",
+        "holders_last_updated": null
+      },
+      "ledger": {
+        "source": "solana:getAccountInfo",
+        "mint_authority": false,
+        "freeze_authority": false,
+        "mint_authority_key": null,
+        "freeze_authority_key": null,
+        "supply_ui": 2000000000.0,
+        "decimals": 6,
+        "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+        "parsed": true,
+        "extensions": {
+          "present": [
+            "metadataPointer",
+            "tokenMetadata"
+          ],
+          "hazards": [],
+          "unknown": []
+        }
+      },
+      "findings": [
+        {
+          "rule": "audit.token2022_extensions",
+          "severity": "info",
+          "headline": "Token-2022 mint \u2014 extensions inspected and found benign",
+          "detail": "The mint uses the Token-2022 program and carries only extensions that do not restrict transfers (metadataPointer, tokenMetadata). This differs from the earlier version of this audit, which disclaimed Token-2022 without reading it.",
+          "claim": "coingecko:/onchain/tokens/info",
+          "ledger": "solana:getAccountInfo",
+          "evidence": {
+            "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+            "extensions": [
+              "metadataPointer",
+              "tokenMetadata"
+            ]
+          },
+          "owner": "groundtruth",
+          "mint": "JCWBxMKPQ6bHFmSadZ61Pv9pnS3Eqeagjt3btM3Apump",
+          "symbol": "BI"
+        }
+      ],
+      "capability_gaps": [],
+      "scanned_at": "2026-12-02T12:34:45.674002+00:00",
+      "is_new": true,
+      "changed": false
+    },
+    {
+      "mint": "6eH134DMP3FZsuWicZ4ZbKQvT7UdrjfmC2FeJMrEpump",
+      "symbol": "GNB",
+      "verdict": "consistent",
+      "verdict_reason": "No disagreement found; the open items are disclosure gaps.",
+      "claim": {
+        "source": "coingecko:/onchain/tokens/info",
+        "mint_authority": false,
+        "freeze_authority": false,
+        "holders_count": null,
+        "top10_pct": null,
+        "gt_score": 19.74025974025974,
+        "developer_holding_pct": 0.0,
+        "is_honeypot": "unknown",
+        "name": "GainBro",
+        "symbol": "GNB",
+        "holders_last_updated": null
+      },
+      "ledger": {
+        "source": "solana:getAccountInfo",
+        "mint_authority": false,
+        "freeze_authority": false,
+        "mint_authority_key": null,
+        "freeze_authority_key": null,
+        "supply_ui": 2000000000.0,
+        "decimals": 6,
+        "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+        "parsed": true,
+        "extensions": {
+          "present": [
+            "metadataPointer",
+            "tokenMetadata"
+          ],
+          "hazards": [],
+          "unknown": []
+        }
+      },
+      "findings": [
+        {
+          "rule": "audit.token2022_extensions",
+          "severity": "info",
+          "headline": "Token-2022 mint \u2014 extensions inspected and found benign",
+          "detail": "The mint uses the Token-2022 program and carries only extensions that do not restrict transfers (metadataPointer, tokenMetadata). This differs from the earlier version of this audit, which disclaimed Token-2022 without reading it.",
+          "claim": "coingecko:/onchain/tokens/info",
+          "ledger": "solana:getAccountInfo",
+          "evidence": {
+            "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+            "extensions": [
+              "metadataPointer",
+              "tokenMetadata"
+            ]
+          },
+          "owner": "groundtruth",
+          "mint": "6eH134DMP3FZsuWicZ4ZbKQvT7UdrjfmC2FeJMrEpump",
+          "symbol": "GNB"
+        }
+      ],
+      "capability_gaps": [],
+      "scanned_at": "2026-12-02T12:34:46.578889+00:00",
+      "is_new": true,
+      "changed": false
+    },
+    {
+      "mint": "6DLaLcPPMTcvwxygvdsYQDv3CYdHC8rvPhjtMJnZpump",
+      "symbol": "Hawking",
+      "verdict": "consistent",
+      "verdict_reason": "No disagreement found; the open items are disclosure gaps.",
+      "claim": {
+        "source": "coingecko:/onchain/tokens/info",
+        "mint_authority": false,
+        "freeze_authority": false,
+        "holders_count": null,
+        "top10_pct": null,
+        "gt_score": 21.818181818181817,
+        "developer_holding_pct": 0.0,
+        "is_honeypot": "unknown",
+        "name": "Hawking",
+        "symbol": "Hawking",
+        "holders_last_updated": null
+      },
+      "ledger": {
+        "source": "solana:getAccountInfo",
+        "mint_authority": false,
+        "freeze_authority": false,
+        "mint_authority_key": null,
+        "freeze_authority_key": null,
+        "supply_ui": 2000000000.0,
+        "decimals": 6,
+        "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+        "parsed": true,
+        "extensions": {
+          "present": [
+            "metadataPointer",
+            "tokenMetadata"
+          ],
+          "hazards": [],
+          "unknown": []
+        }
+      },
+      "findings": [
+        {
+          "rule": "audit.token2022_extensions",
+          "severity": "info",
+          "headline": "Token-2022 mint \u2014 extensions inspected and found benign",
+          "detail": "The mint uses the Token-2022 program and carries only extensions that do not restrict transfers (metadataPointer, tokenMetadata). This differs from the earlier version of this audit, which disclaimed Token-2022 without reading it.",
+          "claim": "coingecko:/onchain/tokens/info",
+          "ledger": "solana:getAccountInfo",
+          "evidence": {
+            "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+            "extensions": [
+              "metadataPointer",
+              "tokenMetadata"
+            ]
+          },
+          "owner": "groundtruth",
+          "mint": "6DLaLcPPMTcvwxygvdsYQDv3CYdHC8rvPhjtMJnZpump",
+          "symbol": "Hawking"
+        }
+      ],
+      "capability_gaps": [],
+      "scanned_at": "2026-12-02T12:34:47.503155+00:00",
+      "is_new": true,
+      "changed": false
+    },
+    {
+      "mint": "5iy8tnD3rJGkKh9FPS22cs77LZwxvGGrhMUzvzZobonk",
+      "symbol": "AUSCRAWL",
       "verdict": "inconclusive",
       "verdict_reason": "Both sources answered but neither carried a usable authority field, so they were never actually compared. Null is not a match.",
       "claim": {
@@ -574,8 +698,8 @@
         "gt_score": 1.038961038961039,
         "developer_holding_pct": null,
         "is_honeypot": "unknown",
-        "name": "BUTTHOLE",
-        "symbol": "BUTTHOLE",
+        "name": "Aussie Crawl",
+        "symbol": "AUSCRAWL",
         "holders_last_updated": null
       },
       "ledger": {
@@ -584,8 +708,8 @@
         "freeze_authority": false,
         "mint_authority_key": null,
         "freeze_authority_key": null,
-        "supply_ui": 1000000000.0,
-        "decimals": 6,
+        "supply_ui": 1999971.594804346,
+        "decimals": 9,
         "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
         "parsed": true,
         "extensions": {
@@ -610,8 +734,8 @@
             "ledger_value": false
           },
           "owner": "groundtruth",
-          "mint": "okBPxZAHjE22wGuioF3qHNb3zrJAGt26tGR8bdaL8R1",
-          "symbol": "BUTTHOLE"
+          "mint": "5iy8tnD3rJGkKh9FPS22cs77LZwxvGGrhMUzvzZobonk",
+          "symbol": "AUSCRAWL"
         },
         {
           "rule": "audit.claim_missing_freeze_authority",
@@ -625,8 +749,8 @@
             "ledger_value": false
           },
           "owner": "groundtruth",
-          "mint": "okBPxZAHjE22wGuioF3qHNb3zrJAGt26tGR8bdaL8R1",
-          "symbol": "BUTTHOLE"
+          "mint": "5iy8tnD3rJGkKh9FPS22cs77LZwxvGGrhMUzvzZobonk",
+          "symbol": "AUSCRAWL"
         },
         {
           "rule": "audit.token2022_extensions",
@@ -643,136 +767,12 @@
             ]
           },
           "owner": "groundtruth",
-          "mint": "okBPxZAHjE22wGuioF3qHNb3zrJAGt26tGR8bdaL8R1",
-          "symbol": "BUTTHOLE"
+          "mint": "5iy8tnD3rJGkKh9FPS22cs77LZwxvGGrhMUzvzZobonk",
+          "symbol": "AUSCRAWL"
         }
       ],
       "capability_gaps": [],
-      "scanned_at": "2026-12-02T12:33:46.606475+00:00",
-      "is_new": true,
-      "changed": false
-    },
-    {
-      "mint": "9N8f6SaECFN88UqLWU9KiCCPmpo7w1c1JkMuQCGNpump",
-      "symbol": "Warren",
-      "verdict": "consistent",
-      "verdict_reason": "No disagreement found; the open items are disclosure gaps.",
-      "claim": {
-        "source": "coingecko:/onchain/tokens/info",
-        "mint_authority": false,
-        "freeze_authority": false,
-        "holders_count": null,
-        "top10_pct": null,
-        "gt_score": 20.77922077922078,
-        "developer_holding_pct": 0.0,
-        "is_honeypot": "unknown",
-        "name": "Warren Currency",
-        "symbol": "Warren",
-        "holders_last_updated": null
-      },
-      "ledger": {
-        "source": "solana:getAccountInfo",
-        "mint_authority": false,
-        "freeze_authority": false,
-        "mint_authority_key": null,
-        "freeze_authority_key": null,
-        "supply_ui": 1000000000.0,
-        "decimals": 6,
-        "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
-        "parsed": true,
-        "extensions": {
-          "present": [
-            "metadataPointer",
-            "tokenMetadata"
-          ],
-          "hazards": [],
-          "unknown": []
-        }
-      },
-      "findings": [
-        {
-          "rule": "audit.token2022_extensions",
-          "severity": "info",
-          "headline": "Token-2022 mint \u2014 extensions inspected and found benign",
-          "detail": "The mint uses the Token-2022 program and carries only extensions that do not restrict transfers (metadataPointer, tokenMetadata). This differs from the earlier version of this audit, which disclaimed Token-2022 without reading it.",
-          "claim": "coingecko:/onchain/tokens/info",
-          "ledger": "solana:getAccountInfo",
-          "evidence": {
-            "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
-            "extensions": [
-              "metadataPointer",
-              "tokenMetadata"
-            ]
-          },
-          "owner": "groundtruth",
-          "mint": "9N8f6SaECFN88UqLWU9KiCCPmpo7w1c1JkMuQCGNpump",
-          "symbol": "Warren"
-        }
-      ],
-      "capability_gaps": [],
-      "scanned_at": "2026-12-02T12:33:47.568302+00:00",
-      "is_new": true,
-      "changed": false
-    },
-    {
-      "mint": "FpyXiUcmoDW1tUoQaKYZh8ZL7MMMbmFT7vedcDSm3HC1",
-      "symbol": "Jiew",
-      "verdict": "consistent",
-      "verdict_reason": "No disagreement found; the open items are disclosure gaps.",
-      "claim": {
-        "source": "coingecko:/onchain/tokens/info",
-        "mint_authority": false,
-        "freeze_authority": false,
-        "holders_count": null,
-        "top10_pct": null,
-        "gt_score": 20.77922077922078,
-        "developer_holding_pct": 0.0,
-        "is_honeypot": "unknown",
-        "name": "Jiew",
-        "symbol": "Jiew",
-        "holders_last_updated": null
-      },
-      "ledger": {
-        "source": "solana:getAccountInfo",
-        "mint_authority": false,
-        "freeze_authority": false,
-        "mint_authority_key": null,
-        "freeze_authority_key": null,
-        "supply_ui": 999999999.998999,
-        "decimals": 6,
-        "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
-        "parsed": true,
-        "extensions": {
-          "present": [
-            "metadataPointer",
-            "tokenMetadata"
-          ],
-          "hazards": [],
-          "unknown": []
-        }
-      },
-      "findings": [
-        {
-          "rule": "audit.token2022_extensions",
-          "severity": "info",
-          "headline": "Token-2022 mint \u2014 extensions inspected and found benign",
-          "detail": "The mint uses the Token-2022 program and carries only extensions that do not restrict transfers (metadataPointer, tokenMetadata). This differs from the earlier version of this audit, which disclaimed Token-2022 without reading it.",
-          "claim": "coingecko:/onchain/tokens/info",
-          "ledger": "solana:getAccountInfo",
-          "evidence": {
-            "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
-            "extensions": [
-              "metadataPointer",
-              "tokenMetadata"
-            ]
-          },
-          "owner": "groundtruth",
-          "mint": "FpyXiUcmoDW1tUoQaKYZh8ZL7MMMbmFT7vedcDSm3HC1",
-          "symbol": "Jiew"
-        }
-      ],
-      "capability_gaps": [],
-      "scanned_at": "2026-12-02T12:33:48.508299+00:00",
+      "scanned_at": "2026-12-02T12:34:48.419465+00:00",
       "is_new": true,
       "changed": false
     }
