@@ -97,6 +97,19 @@ def cmd_brief(args) -> int:
     return 0
 
 
+def cmd_agent(args) -> int:
+    """Autonomous mode. See src/agent.py for the design rules."""
+    from .agent import run_forever, run_once
+
+    if args.loop:
+        return run_forever(args.interval, args.out, args.limit, args.mode)
+    if not args.once:
+        print("[agent] neither --once nor --loop given; defaulting to --once",
+              file=sys.stderr)
+    return run_once(out_dir=args.out, limit=args.limit, mode=args.mode,
+                    notify=not args.no_notify)
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="groundtruth", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -121,6 +134,18 @@ def main(argv=None) -> int:
     b = sub.add_parser("brief", help="render a brief from a saved scan JSON")
     b.add_argument("scan_json")
     b.set_defaults(fn=cmd_brief)
+
+    ag = sub.add_parser("agent", help="run the autonomous audit loop (compare claim vs ledger)")
+    ag.add_argument("--once", action="store_true",
+                    help="run a single cycle and exit (for cron)")
+    ag.add_argument("--loop", action="store_true",
+                    help="run forever with --interval (for hosts without cron)")
+    ag.add_argument("--interval", type=int, default=3600, help="seconds between cycles in --loop")
+    ag.add_argument("--limit", type=int, default=8)
+    ag.add_argument("--mode", choices=["auto", "live", "seed"], default="auto")
+    ag.add_argument("--out", default="out/agent")
+    ag.add_argument("--no-notify", action="store_true", help="skip Telegram/webhook delivery")
+    ag.set_defaults(fn=cmd_agent)
 
     args = p.parse_args(argv)
     return args.fn(args)

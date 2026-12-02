@@ -104,6 +104,16 @@ class CoinGecko:
     def token_info(self, network: str, address: str) -> dict:
         return self.get(f"/onchain/networks/{network}/tokens/{address}")
 
+    def token_info_full(self, network: str, address: str) -> dict:
+        """The aggregator's own safety claim.
+
+        `/tokens/{addr}/info` returns mint_authority, freeze_authority,
+        holder count and distribution. This is the *claim* the audit exists
+        to verify — reading it is what makes the product an audit of the
+        aggregator rather than a parallel opinion.
+        """
+        return self.get(f"/onchain/networks/{network}/tokens/{address}/info")
+
     def token_pools(self, network: str, address: str, page: int = 1) -> dict:
         return self.get(f"/onchain/networks/{network}/tokens/{address}/pools",
                         {"page": page})

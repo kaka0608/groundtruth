@@ -1,0 +1,201 @@
+{
+  "mode": "seed:forced",
+  "scanned_at": "20261202T123051Z",
+  "reports": [
+    {
+      "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "symbol": "USDC",
+      "verdict": "consistent",
+      "verdict_reason": "No disagreement found; the open items are disclosure gaps.",
+      "claim": {
+        "source": "coingecko:/onchain/tokens/info",
+        "mint_authority": true,
+        "freeze_authority": true,
+        "holders_count": 9630285,
+        "top10_pct": 37.9082,
+        "gt_score": 79.22077922077922,
+        "developer_holding_pct": null,
+        "is_honeypot": "unknown",
+        "name": "USD Coin",
+        "symbol": "USDC",
+        "holders_last_updated": "2026-12-02T12:13:52Z"
+      },
+      "ledger": {
+        "source": "solana:getAccountInfo",
+        "mint_authority": true,
+        "freeze_authority": true,
+        "mint_authority_key": "BJE5MMbqXjVwjAF7oxwPYXnTXDyspzZyt4vwenNw5ruG",
+        "freeze_authority_key": "7dGbd2QZcCKcTndnHcTL8q7SMVXAkp688NTQYwrRCrar",
+        "supply_ui": 8342525365.041258,
+        "decimals": 6,
+        "owner_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "parsed": true
+      },
+      "findings": [
+        {
+          "rule": "audit.holders_freshness",
+          "severity": "info",
+          "headline": "Holder count is dated 2026-12-02T12:13:52Z",
+          "detail": "Holder distribution in the index is refreshed on a schedule, not live. Between refreshes a token can gain or lose holders without the published count moving. Treat the number as a snapshot with a timestamp, not a current fact.",
+          "claim": "coingecko:/onchain/tokens/info",
+          "ledger": "solana:getAccountInfo",
+          "evidence": {
+            "holders_count": 9630285,
+            "last_updated": "2026-12-02T12:13:52Z"
+          },
+          "owner": "groundtruth",
+          "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "symbol": "USDC"
+        }
+      ],
+      "capability_gaps": [],
+      "scanned_at": "2026-12-02T12:30:44.238286+00:00",
+      "is_new": true,
+      "changed": false
+    },
+    {
+      "mint": "So11111111111111111111111111111111111111112",
+      "symbol": "WSOL",
+      "verdict": "inconclusive",
+      "verdict_reason": "The aggregator's claim could not be read, so there was nothing to compare the ledger against. This is a blindness, not a pass.",
+      "claim": {
+        "source": "coingecko:unavailable"
+      },
+      "ledger": {
+        "source": "solana:getAccountInfo",
+        "mint_authority": false,
+        "freeze_authority": false,
+        "mint_authority_key": null,
+        "freeze_authority_key": null,
+        "supply_ui": 0.0,
+        "decimals": 9,
+        "owner_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "parsed": true
+      },
+      "findings": [
+        {
+          "rule": "audit.claim_missing_mint_authority",
+          "severity": "low",
+          "headline": "CoinGecko has no mint-authority claim for this token",
+          "detail": "The index returned no usable mint_authority value, so its safety position on this token cannot be verified. The ledger still holds the fact; it is the index that is silent.",
+          "claim": "coingecko:unavailable",
+          "ledger": "solana:getAccountInfo",
+          "evidence": {
+            "claim_value": null,
+            "ledger_value": false
+          },
+          "owner": "groundtruth",
+          "mint": "So11111111111111111111111111111111111111112",
+          "symbol": "WSOL"
+        },
+        {
+          "rule": "audit.claim_missing_freeze_authority",
+          "severity": "low",
+          "headline": "CoinGecko has no freeze-authority claim for this token",
+          "detail": "No usable freeze_authority value in the index response. A freeze authority is the honeypot switch; silence on it is a gap, not a clean bill.",
+          "claim": "coingecko:unavailable",
+          "ledger": "solana:getAccountInfo",
+          "evidence": {
+            "claim_value": null,
+            "ledger_value": false
+          },
+          "owner": "groundtruth",
+          "mint": "So11111111111111111111111111111111111111112",
+          "symbol": "WSOL"
+        },
+        {
+          "rule": "audit.capability_gap",
+          "severity": "low",
+          "headline": "Audit ran with reduced capability",
+          "detail": "no Analyst key \u2014 /tokens/info is closed to the public tier",
+          "claim": "coingecko:unavailable",
+          "ledger": "solana:getAccountInfo",
+          "evidence": {
+            "gap": "no Analyst key \u2014 /tokens/info is closed to the public tier"
+          },
+          "owner": "groundtruth",
+          "mint": "So11111111111111111111111111111111111111112",
+          "symbol": "WSOL"
+        }
+      ],
+      "capability_gaps": [
+        "no Analyst key \u2014 /tokens/info is closed to the public tier"
+      ],
+      "scanned_at": "2026-12-02T12:30:46.775999+00:00",
+      "is_new": true,
+      "changed": false
+    },
+    {
+      "mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+      "symbol": "BONK",
+      "verdict": "inconclusive",
+      "verdict_reason": "The aggregator's claim could not be read, so there was nothing to compare the ledger against. This is a blindness, not a pass.",
+      "claim": {
+        "source": "coingecko:unavailable"
+      },
+      "ledger": {
+        "source": "solana:getAccountInfo",
+        "mint_authority": false,
+        "freeze_authority": false,
+        "mint_authority_key": null,
+        "freeze_authority_key": null,
+        "supply_ui": 87994264001194.88,
+        "decimals": 5,
+        "owner_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "parsed": true
+      },
+      "findings": [
+        {
+          "rule": "audit.claim_missing_mint_authority",
+          "severity": "low",
+          "headline": "CoinGecko has no mint-authority claim for this token",
+          "detail": "The index returned no usable mint_authority value, so its safety position on this token cannot be verified. The ledger still holds the fact; it is the index that is silent.",
+          "claim": "coingecko:unavailable",
+          "ledger": "solana:getAccountInfo",
+          "evidence": {
+            "claim_value": null,
+            "ledger_value": false
+          },
+          "owner": "groundtruth",
+          "mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+          "symbol": "BONK"
+        },
+        {
+          "rule": "audit.claim_missing_freeze_authority",
+          "severity": "low",
+          "headline": "CoinGecko has no freeze-authority claim for this token",
+          "detail": "No usable freeze_authority value in the index response. A freeze authority is the honeypot switch; silence on it is a gap, not a clean bill.",
+          "claim": "coingecko:unavailable",
+          "ledger": "solana:getAccountInfo",
+          "evidence": {
+            "claim_value": null,
+            "ledger_value": false
+          },
+          "owner": "groundtruth",
+          "mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+          "symbol": "BONK"
+        },
+        {
+          "rule": "audit.capability_gap",
+          "severity": "low",
+          "headline": "Audit ran with reduced capability",
+          "detail": "no Analyst key \u2014 /tokens/info is closed to the public tier",
+          "claim": "coingecko:unavailable",
+          "ledger": "solana:getAccountInfo",
+          "evidence": {
+            "gap": "no Analyst key \u2014 /tokens/info is closed to the public tier"
+          },
+          "owner": "groundtruth",
+          "mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+          "symbol": "BONK"
+        }
+      ],
+      "capability_gaps": [
+        "no Analyst key \u2014 /tokens/info is closed to the public tier"
+      ],
+      "scanned_at": "2026-12-02T12:30:49.247122+00:00",
+      "is_new": true,
+      "changed": false
+    }
+  ]
+}

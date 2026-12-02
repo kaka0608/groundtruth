@@ -1,0 +1,13 @@
+{
+  "seen": {
+    "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v|consistent|audit.holders_freshness",
+    "So11111111111111111111111111111111111111112": "So11111111111111111111111111111111111111112|inconclusive|audit.capability_gap|audit.claim_missing_freeze_authority|audit.claim_missing_mint_authority",
+    "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263|inconclusive|audit.capability_gap|audit.claim_missing_freeze_authority|audit.claim_missing_mint_authority"
+  },
+  "runs": 1,
+  "last_run": "2026-12-02T12:30:51.250835+00:00",
+  "last_mode": "seed:forced",
+  "delivery": {
+    "attempted": false
+  }
+}
