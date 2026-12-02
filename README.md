@@ -128,23 +128,73 @@ python3 -m src.dashboard out/scan.json -o out/index.html
 python3 -m unittest discover -s tests -v
 ```
 
-Exit codes make it cron-usable: `0` clean, `1` something critical found,
-`2` bad usage.
+Exit codes make it cron-usable: `0` clean, `1` a **new** critical disagreement
+found, `2` bad usage.
+
+## The agent
+
+`scan` is a one-shot command. `agent` is the autonomous mode: it decides what
+to look at, audits it, remembers what it saw, and reports only what changed.
 
 ```bash
-# daily brief to a Telegram channel, failing the job when something is blocked
-python3 -m src.cli scan --out out > /dev/null && curl -s -X POST \
-  "https://api.telegram.org/bot$TG_TOKEN/sendMessage" \
-  -d chat_id="$TG_CHAT" --data-urlencode text@out/brief.txt
+# one cycle — drop this straight into cron
+python3 -m src.cli agent --once --limit 8 --out out/agent
+
+# hosts without cron: run forever, one cycle per hour
+python3 -m src.cli agent --loop --interval 3600
 ```
+
+```cron
+# every 6 hours. exit 1 = a NEW critical disagreement, which is how the job
+# itself becomes the alarm. A standing finding does not re-fire, so this does
+# not cry wolf every run.
+0 */6 * * * cd /path/to/groundtruth && /usr/bin/python3 -m src.cli agent --once >> /tmp/gt-agent.log 2>&1
+```
+
+What makes it an agent rather than a command:
+
+- **It picks the targets.** `new_pools` on Solana by default; `--mode seed`
+  forces the curated set. A fallback to seed is always labelled `seed:fallback`
+  in the output — never disguised as live discovery.
+- **It keeps state.** `out/agent/agent-state.json` holds a fingerprint per
+  mint. The next run diffs against it, so yesterday's findings do not get
+  repeated as if they were new.
+- **It reports deltas.** The brief opens with `N change(s)` or `no change`.
+- **It delivers.** Set `TG_TOKEN` + `TG_CHAT` for Telegram, or `AGENT_WEBHOOK`
+  for anything that accepts JSON. With neither set it writes to disk and says
+  so — it never pretends to have sent something.
+- **It fails loudly.** A new critical disagreement exits `1`. A monitor that
+  cannot fail is not a monitor.
+
+### The rule the agent is built around
+
+**A missing plane is not agreement.** If `/tokens/{addr}/info` returns 401 or
+the RPC is down, the comparison did not happen and the verdict is
+`inconclusive` — not `consistent`. An earlier version of this code returned
+"index and ledger agree" when the claim was empty, which converts an outage
+into a clean bill of health. `tests/test_crosscheck.py` pins that shut:
+
+```python
+def test_missing_claim_never_reports_consistent(self):
+    ledger = ledger_parsed(mint_auth="SomeLiveAuthorityKey")
+    findings = compare(CLAIM_DOWN, ledger, "mint1", "SYN")
+    verdict, _ = verdict_of(findings, CLAIM_DOWN, ledger)
+    self.assertNotEqual(verdict, "consistent")
+```
+
+Without `COINGECKO_API_KEY` every token comes back `inconclusive`, and the
+brief says why. That is the correct behaviour — not a bug to work around.
 
 ### Environment
 
 ```bash
 cp .env.example .env
-# set COINGECKO_API_KEY for the Analyst tier (500k calls, 500 RPM)
-# without a key, the public tier works at ~5-15 req/min and the scanner
-# throttles itself rather than burning 429s
+# Analyst tier: 500k calls, 500 RPM. Required for /tokens/{addr}/info —
+# without it the claim plane returns 401 and every audit is inconclusive.
+export COINGECKO_API_KEY=...
+# delivery (optional; without these the brief stays on disk)
+export TG_TOKEN=...   TG_CHAT=...
+# or: export AGENT_WEBHOOK=https://discord.com/api/webhooks/...
 ```
 
 ---

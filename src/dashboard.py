@@ -176,8 +176,14 @@ Two evidence planes per token: <code>CoinGecko DEX pools</code> for what the mar
 </div>
 <div class="grid">{body}</div>
 <footer>
-Data from CoinGecko API. On-chain state read directly from Solana mainnet-beta
-(<code>getAccountInfo</code>, <code>getTokenLargestAccounts</code>).<br>
+<a href="https://www.geckoterminal.com" target="_blank" rel="noopener">On-chain data provided by GeckoTerminal</a>
+&nbsp;·&nbsp; <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">Powered by Coingecko API</a>
+<br>
+Ledger state read directly from Solana mainnet-beta
+(<code>getAccountInfo</code>, <code>getTokenLargestAccounts</code>).
+<br><br>
+<strong>Verdicts, severity levels and rule names on this page are computed by
+groundtruth, not fields returned by CoinGecko API.</strong>
 Verdicts are conditioned on issuer scale: a live mint authority is normal issuer
 policy on a deep asset and a live hazard on a thin one. The class and whether it
 was measured or looked up is printed on every card.

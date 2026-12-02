@@ -13,6 +13,13 @@ from __future__ import annotations
 
 import datetime
 
+from .crosscheck import (
+    ATTRIBUTION_LINK,
+    ATTRIBUTION_POWERED,
+    ATTRIBUTION_TEXT,
+    LABEL_DISCLOSURE,
+)
+
 SEV_BADGE = {
     "critical": "🔴 CRITICAL",
     "high": "🟠 HIGH",
@@ -122,7 +129,9 @@ def memo(rep: dict) -> str:
     lines.append("- Solana RPC `getTokenLargestAccounts` — holder concentration")
     lines.append(f"- CoinGecko `/onchain/networks/solana/tokens/{mint}` — price, FDV, reserve")
     lines.append("")
-    lines.append("_Data from CoinGecko API. On-chain state read directly from Solana mainnet-beta._")
+    lines.append(f"_{ATTRIBUTION_TEXT} — {ATTRIBUTION_LINK}_")
+    lines.append(f"_{ATTRIBUTION_POWERED}. Ledger state read from Solana mainnet-beta._")
+    lines.append(f"_{LABEL_DISCLOSURE}_")
     return "\n".join(lines)
 
 
@@ -162,5 +171,6 @@ def brief(reps: list[dict], mode: str) -> str:
     if gaps:
         lines.append(f"_{gaps} disclosure gap(s) across the set — see full memos._")
     lines.append("")
-    lines.append("_Data from CoinGecko API + Solana RPC._")
+    lines.append(f"_{ATTRIBUTION_TEXT} · {ATTRIBUTION_POWERED} · ledger via Solana RPC_")
+    lines.append(f"_{LABEL_DISCLOSURE}_")
     return "\n".join(lines)
