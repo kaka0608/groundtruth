@@ -233,6 +233,7 @@ def audit_one(cg: CoinGecko, rpc: SolanaRpc, mint: str, symbol: str) -> dict:
             "supply_ui": acct.get("supply_ui"),
             "decimals": acct.get("decimals"),
             "owner_program": acct.get("owner_program"),
+            "extensions": acct.get("extensions"),
         }
         ledger = extract_ledger(chain)
     except (RpcError, AttributeError, TypeError) as e:

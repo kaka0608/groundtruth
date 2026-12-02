@@ -1,12 +1,21 @@
 {
   "seen": {
-    "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v|consistent|audit.holders_freshness",
-    "So11111111111111111111111111111111111111112": "So11111111111111111111111111111111111111112|inconclusive|audit.capability_gap|audit.claim_missing_freeze_authority|audit.claim_missing_mint_authority",
-    "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263|inconclusive|audit.capability_gap|audit.claim_missing_freeze_authority|audit.claim_missing_mint_authority"
+    "EsRGNyNhfhLqxcJubXBrEfsfeUQ4LHv6gToZkuGhpump": "EsRGNyNhfhLqxcJubXBrEfsfeUQ4LHv6gToZkuGhpump|consistent|audit.token2022_extensions",
+    "BHNTyDXM453QRHng7v3AVruQALtmkvtpaMF2PhQNyaJe": "BHNTyDXM453QRHng7v3AVruQALtmkvtpaMF2PhQNyaJe|consistent|audit.token2022_extensions",
+    "5gzjEEAfvGgLHNQ2r8cfFHioanBoqXBM9edC1KZhpump": "5gzjEEAfvGgLHNQ2r8cfFHioanBoqXBM9edC1KZhpump|consistent|audit.token2022_extensions",
+    "A9h7tSwf5maSAxJhDc8ANszFkTiwWoyr9LEfQJhPpump": "A9h7tSwf5maSAxJhDc8ANszFkTiwWoyr9LEfQJhPpump|consistent|audit.token2022_extensions",
+    "426VSPZJecN4zbyhQUyMrp5wz9yVKCwCJAa3BpDfpump": "426VSPZJecN4zbyhQUyMrp5wz9yVKCwCJAa3BpDfpump|consistent|audit.token2022_extensions",
+    "FadV86vUZG8hDsGJPnSNY89ERFtcnXbPRAnMNKc8pump": "FadV86vUZG8hDsGJPnSNY89ERFtcnXbPRAnMNKc8pump|consistent|audit.token2022_extensions",
+    "71HMYSWn7Arfkds37fdPsn2Tk89oCCxvrpuBtVsTmWBa": "71HMYSWn7Arfkds37fdPsn2Tk89oCCxvrpuBtVsTmWBa|consistent|audit.token2022_extensions",
+    "6tcZXpDHrrRt426jU1V2UiZ9KDwaE8GWE7xSBRPtpump": "6tcZXpDHrrRt426jU1V2UiZ9KDwaE8GWE7xSBRPtpump|consistent|audit.token2022_extensions",
+    "DatGMmzhAUAbYr8h33DWHZZoWUo4wiBqBiJwa1R1pump": "DatGMmzhAUAbYr8h33DWHZZoWUo4wiBqBiJwa1R1pump|consistent|audit.token2022_extensions",
+    "okBPxZAHjE22wGuioF3qHNb3zrJAGt26tGR8bdaL8R1": "okBPxZAHjE22wGuioF3qHNb3zrJAGt26tGR8bdaL8R1|inconclusive|audit.claim_missing_freeze_authority|audit.claim_missing_mint_authority|audit.token2022_extensions",
+    "9N8f6SaECFN88UqLWU9KiCCPmpo7w1c1JkMuQCGNpump": "9N8f6SaECFN88UqLWU9KiCCPmpo7w1c1JkMuQCGNpump|consistent|audit.token2022_extensions",
+    "FpyXiUcmoDW1tUoQaKYZh8ZL7MMMbmFT7vedcDSm3HC1": "FpyXiUcmoDW1tUoQaKYZh8ZL7MMMbmFT7vedcDSm3HC1|consistent|audit.token2022_extensions"
   },
   "runs": 1,
-  "last_run": "2026-12-02T12:30:51.250835+00:00",
-  "last_mode": "seed:forced",
+  "last_run": "2026-12-02T12:33:48.929588+00:00",
+  "last_mode": "live:new_pools",
   "delivery": {
     "attempted": false
   }

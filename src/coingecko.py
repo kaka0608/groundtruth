@@ -39,10 +39,14 @@ class CoinGecko:
         self.api_key = api_key or os.environ.get("COINGECKO_API_KEY") or None
         self.timeout = timeout
         self._last_call = 0.0
+        self._force_pro = False
 
     @property
     def base(self) -> str:
-        return PRO_BASE if self.api_key else PUBLIC_BASE
+        # A key implies the Pro host. The `_force_pro` flag covers the case
+        # where no key was configured at construction but the server told us
+        # (error 10010) that the key we sent is a Pro key.
+        return PRO_BASE if (self.api_key or self._force_pro) else PUBLIC_BASE
 
     def _throttle(self, min_interval: float):
         """The public tier is ~5-15 req/min. Sleep rather than burn a 429."""
@@ -71,15 +75,22 @@ class CoinGecko:
                 ) as r:
                     return json.loads(r.read())
             except urllib.error.HTTPError as e:
-                detail = e.read()[:200].decode("utf-8", "replace")
+                detail = e.read()[:300].decode("utf-8", "replace")
                 last = ApiError(e.code, path, detail)
                 if e.code == 429:
                     time.sleep(10 * (attempt + 1))
                     continue
+                if e.code == 400 and "pro-api" in detail:
+                    # Error 10010: the key is a Pro/Analyst key, but we are on
+                    # the public root. The key is fine — the host is wrong.
+                    # Switching hosts mid-flight is safe because both serve the
+                    # same /api/v3 paths.
+                    self._force_pro = True
+                    continue
                 if e.code == 401:
-                    raise ApiError(
-                        401, path, "no API key / key rejected — set COINGECKO_API_KEY"
-                    ) from e
+                    hint = ("key rejected by this host — if this is a Pro key, "
+                            "the root URL must be pro-api.coingecko.com")
+                    raise ApiError(401, path, hint) from e
                 raise last
             except (urllib.error.URLError, TimeoutError) as e:
                 last = ApiError(0, path, str(e))

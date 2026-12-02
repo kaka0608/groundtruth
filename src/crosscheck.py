@@ -121,7 +121,18 @@ def extract_ledger(chain: dict) -> dict:
         "decimals": chain.get("decimals"),
         "owner_program": chain.get("owner_program"),
         "parsed": chain.get("parsed"),
+        "extensions": chain.get("extensions") or {"present": [], "hazards": [], "unknown": []},
     }
+
+
+def _snake(name: str) -> str:
+    """transferHook -> transfer_hook, for stable rule identifiers."""
+    out = []
+    for i, ch in enumerate(name):
+        if ch.isupper() and i and not name[i - 1].isupper():
+            out.append("_")
+        out.append(ch.lower())
+    return "".join(out)
 
 
 def _finding(rule, severity, headline, detail, claim, ledger, evidence=None) -> dict:
@@ -248,17 +259,50 @@ def compare(claim: dict, ledger: dict, mint: str, symbol: str = "") -> list[dict
             {"owner_program": ledger.get("owner_program")},
         ))
 
-    # --- Token-2022: extensions are unaudited ------------------------------
-    if ledger.get("owner_program") == "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb":
+    # --- Token-2022: the part the aggregator does not cover -----------------
+    # CoinGecko's mint_authority/freeze_authority pair is the whole story for a
+    # legacy SPL mint. For Token-2022 it is not: transfer hooks, permanent
+    # delegates and default-frozen accounts restrict holders without touching
+    # either authority field. Every token in the live new_pools feed right now
+    # is Token-2022, so this is not a corner case — it is most of the feed.
+    ext = ledger.get("extensions") or {}
+    for hz in (ext.get("hazards") or []):
         out.append(_finding(
-            "audit.token2022_extensions", "low",
-            "Token-2022 mint — extensions were not inspected",
-            "Transfer fees, transfer hooks, permanent delegates and default "
-            "account state live in Token-2022 extensions rather than in the "
-            "authority fields. This audit compared authorities only, so an "
-            "extension-level restriction would not appear here.",
+            f"audit.token2022_{_snake(hz['extension'])}", "critical",
+            f"Token-2022 {hz['extension']} can restrict holders after purchase",
+            f"The mint carries the `{hz['extension']}` extension: {hz['hazard']}. "
+            "This is invisible to an authority-only view — mint and freeze "
+            "authority can both be revoked and the token still cannot be freely "
+            "sold. CoinGecko's /info does not report Token-2022 extensions, so "
+            "this finding comes from the ledger alone.",
             claim.get("source"), ledger.get("source"),
-            {"owner_program": ledger.get("owner_program")},
+            {"extension": hz["extension"], "hazard": hz["hazard"], "state": hz.get("state")},
+        ))
+
+    if ext.get("unknown"):
+        names = ", ".join(u["extension"] for u in ext["unknown"])
+        out.append(_finding(
+            "audit.token2022_unknown_extension", "medium",
+            f"Token-2022 extension(s) not classified: {names}",
+            "The mint carries extensions this audit does not recognise. They are "
+            "not assumed benign — an unclassified extension is an open question, "
+            "and its effect on transferability was not evaluated.",
+            claim.get("source"), ledger.get("source"),
+            {"extensions": ext["unknown"]},
+        ))
+
+    if ledger.get("owner_program") == "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb" \
+            and not (ext.get("hazards") or ext.get("unknown")):
+        present = ", ".join(ext.get("present") or []) or "none"
+        out.append(_finding(
+            "audit.token2022_extensions", "info",
+            "Token-2022 mint — extensions inspected and found benign",
+            f"The mint uses the Token-2022 program and carries only extensions "
+            f"that do not restrict transfers ({present}). This differs from the "
+            "earlier version of this audit, which disclaimed Token-2022 without "
+            "reading it.",
+            claim.get("source"), ledger.get("source"),
+            {"owner_program": ledger.get("owner_program"), "extensions": ext.get("present")},
         ))
 
     for f in out:
@@ -266,6 +310,21 @@ def compare(claim: dict, ledger: dict, mint: str, symbol: str = "") -> list[dict
         f["symbol"] = symbol
     out.sort(key=lambda f: _SEV_ORDER.get(f["severity"], 9))
     return out
+
+
+def comparable_pairs(claim: dict, ledger: dict) -> int:
+    """How many authority fields can actually be compared right now.
+
+    This is the number that decides whether a verdict is earned. A claim with
+    both authority fields null and a ledger with both revoked shares *no*
+    comparable field — there is nothing to agree about, and calling that
+    'consistent' is the same error as calling a 401 consistent.
+    """
+    n = 0
+    for key in ("mint_authority", "freeze_authority"):
+        if claim.get(key) is not None and ledger.get(key) is not None:
+            n += 1
+    return n
 
 
 def verdict_of(findings: list[dict], claim: dict | None = None,
@@ -278,6 +337,11 @@ def verdict_of(findings: list[dict], claim: dict | None = None,
     honest answer is 'inconclusive'. Returning 'consistent' in that case is the
     worst bug this codebase can have — it converts an outage into a clean bill
     of health, which is indistinguishable from a fabricated result.
+
+    The same applies one level down: a source that answers but returns null for
+    every comparable field has told us nothing. Two unknowns are not a match.
+    So 'consistent' additionally requires at least one field to have been
+    compared on both sides.
 
     'do not trade' requires a critical disagreement. Everything softer is
     'caution' or 'inconclusive'. Refusing to escalate a 'low' into a scare is
@@ -299,12 +363,16 @@ def verdict_of(findings: list[dict], claim: dict | None = None,
                 "The Solana ledger could not be read, so the aggregator's claim "
                 "is unverified. This is a blindness, not a pass.")
 
-    if not findings:
-        return "consistent", "The index and the ledger agree on every field compared."
-    worst = min(findings, key=lambda f: _SEV_ORDER.get(f["severity"], 9))
-    if worst["severity"] == "critical":
+    worst = min(findings, key=lambda f: _SEV_ORDER.get(f["severity"], 9)) if findings else None
+    if worst and worst["severity"] == "critical":
         return "do not trade", worst["headline"]
-    if worst["severity"] in ("high", "medium"):
+
+    if comparable_pairs(claim, ledger) == 0:
+        return ("inconclusive",
+                "Both sources answered but neither carried a usable authority "
+                "field, so they were never actually compared. Null is not a match.")
+
+    if worst and worst["severity"] in ("high", "medium"):
         return "caution", worst["headline"]
     return "consistent", "No disagreement found; the open items are disclosure gaps."
 

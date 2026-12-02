@@ -17,6 +17,7 @@ import unittest
 sys.path.insert(0, ".")
 
 from src.crosscheck import (
+    comparable_pairs,
     compare,
     extract_claim,
     extract_ledger,
@@ -119,6 +120,39 @@ class TestMissingPlaneIsNotAgreement(unittest.TestCase):
         self.assertNotEqual(verdict, "consistent")
         self.assertEqual(verdict, "inconclusive")
 
+    def test_null_claim_fields_never_report_consistent(self):
+        """Second occurrence of the same class of bug, found on live data.
+
+        CoinGecko answers 200 for some new tokens but returns null for both
+        authority fields. The ledger answers 'revoked'. Nothing was compared,
+        yet the first implementation counted that as 'consistent' — two
+        unknowns silently treated as a match. Real mints that triggered this:
+        '中文币' and 'W' in the new_pools feed.
+        """
+        claim = extract_claim({"data": {"attributes": {
+            "name": "X", "symbol": "X",
+            "mint_authority": None, "freeze_authority": None,
+        }}})
+        claim["source"] = "coingecko:/onchain/tokens/info"
+        ledger = ledger_parsed(mint_auth=None, freeze_auth=None)
+
+        self.assertEqual(comparable_pairs(claim, ledger), 0)
+        findings = compare(claim, ledger, "mint1", "X")
+        verdict, reason = verdict_of(findings, claim, ledger)
+        self.assertEqual(verdict, "inconclusive")
+        self.assertIn("Null is not a match", reason)
+
+    def test_one_comparable_field_is_enough_to_conclude(self):
+        """Mint null on both sides but freeze comparable: one real match is
+        enough to earn 'consistent', because the freeze field was compared."""
+        claim = {"source": "coingecko:/onchain/tokens/info",
+                 "mint_authority": None, "freeze_authority": False}
+        ledger = ledger_parsed(mint_auth=None, freeze_auth=None)
+        self.assertEqual(comparable_pairs(claim, ledger), 1)
+        findings = compare(claim, ledger, "mint1", "X")
+        verdict, _ = verdict_of(findings, claim, ledger)
+        self.assertEqual(verdict, "consistent")
+
 
 class TestDisagreementFindings(unittest.TestCase):
     """A real disagreement must be critical and must name both planes."""
@@ -186,6 +220,82 @@ class TestToken2022(unittest.TestCase):
         findings = compare(claim, ledger, "mint1", "SYN")
         rules = {f["rule"] for f in findings}
         self.assertIn("audit.token2022_extensions", rules)
+
+    def test_benign_extensions_are_info_not_critical(self):
+        """metadataPointer + tokenMetadata are on virtually every pump.fun
+        Token-2022 mint. They must not raise the verdict."""
+        from src.solana_rpc import SolanaRpc
+        ext = SolanaRpc.parse_extensions([
+            {"extension": "metadataPointer", "state": {"authority": None}},
+            {"extension": "tokenMetadata", "state": {"name": "X", "symbol": "X"}},
+        ])
+        claim = extract_claim(info_payload(mint_auth="no", freeze_auth="no"))
+        ledger = extract_ledger({
+            "parsed": True, "mint_authority": None, "freeze_authority": None,
+            "supply_ui": 1.0, "decimals": 0,
+            "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+            "extensions": ext,
+        })
+        findings = compare(claim, ledger, "mint1", "SYN")
+        self.assertFalse([f for f in findings if f["severity"] == "critical"])
+        f = next(f for f in findings if f["rule"] == "audit.token2022_extensions")
+        self.assertEqual(f["severity"], "info")
+        self.assertIn("inspected and found benign", f["headline"])
+
+    def test_transfer_hook_is_critical_even_with_authorities_revoked(self):
+        """The whole reason Token-2022 inspection exists: both authorities can
+        be revoked and the token still cannot be sold."""
+        from src.solana_rpc import SolanaRpc
+        ext = SolanaRpc.parse_extensions([
+            {"extension": "transferHook",
+             "state": {"programId": "HookProgram111", "authority": "Auth111"}},
+        ])
+        claim = extract_claim(info_payload(mint_auth="no", freeze_auth="no"))
+        ledger = extract_ledger({
+            "parsed": True, "mint_authority": None, "freeze_authority": None,
+            "supply_ui": 1.0, "decimals": 0,
+            "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+            "extensions": ext,
+        })
+        findings = compare(claim, ledger, "mint1", "SYN")
+        crit = [f for f in findings if f["severity"] == "critical"]
+        self.assertTrue(crit, "a transfer hook must be critical")
+        self.assertEqual(crit[0]["rule"], "audit.token2022_transfer_hook")
+        self.assertEqual(crit[0]["evidence"]["state"]["programId"], "HookProgram111")
+        self.assertEqual(verdict_of(findings, claim, ledger)[0], "do not trade")
+
+    def test_permanent_delegate_is_critical(self):
+        from src.solana_rpc import SolanaRpc
+        ext = SolanaRpc.parse_extensions([
+            {"extension": "permanentDelegate", "state": {"delegate": "BadActor111"}},
+        ])
+        claim = extract_claim(info_payload(mint_auth="no", freeze_auth="no"))
+        ledger = extract_ledger({
+            "parsed": True, "mint_authority": None, "freeze_authority": None,
+            "supply_ui": 1.0, "decimals": 0,
+            "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+            "extensions": ext,
+        })
+        findings = compare(claim, ledger, "mint1", "SYN")
+        self.assertIn("audit.token2022_permanent_delegate", {f["rule"] for f in findings})
+        self.assertEqual(verdict_of(findings, claim, ledger)[0], "do not trade")
+
+    def test_unknown_extension_is_not_assumed_benign(self):
+        from src.solana_rpc import SolanaRpc
+        ext = SolanaRpc.parse_extensions([
+            {"extension": "someFutureDanger", "state": {"x": 1}},
+        ])
+        claim = extract_claim(info_payload())
+        ledger = extract_ledger({
+            "parsed": True, "mint_authority": None, "freeze_authority": None,
+            "supply_ui": 1.0, "decimals": 0,
+            "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+            "extensions": ext,
+        })
+        findings = compare(claim, ledger, "mint1", "SYN")
+        f = next(f for f in findings if f["rule"] == "audit.token2022_unknown_extension")
+        self.assertEqual(f["severity"], "medium")
+        self.assertIn("someFutureDanger", f["headline"])
 
     def test_unparsed_ledger_is_disclosed(self):
         ledger = extract_ledger({"parsed": False, "owner_program": "SomeProgram"})

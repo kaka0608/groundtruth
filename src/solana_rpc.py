@@ -21,6 +21,28 @@ class RpcError(RuntimeError):
     pass
 
 
+def _trim_state(name: str, state: dict) -> dict:
+    """Keep only the fields of an extension that change the risk picture.
+
+    Dumping raw state into a memo buries the one field that matters. These are
+    the fields a reader needs to judge the hazard.
+    """
+    keep = {
+        "transferHook": ("programId", "authority"),
+        "permanentDelegate": ("delegate",),
+        "defaultAccountState": ("state",),
+        "transferFeeConfig": ("newerTransferFee", "olderTransferFee"),
+        "nonTransferable": (),
+        "confidentialTransferMint": ("authority", "autoApproveNewAccounts"),
+        "interestBearingConfig": ("rateAuthority", "currentRate"),
+        "pausableConfig": ("authority", "paused"),
+        "scaledUiAmountConfig": ("authority", "multiplier"),
+    }.get(name, ())
+    if not keep:
+        return {}
+    return {k: state.get(k) for k in keep if k in state}
+
+
 class SolanaRpc:
     def __init__(self, url: str = DEFAULT_RPC, timeout: int = 25):
         self.url = url
@@ -94,7 +116,59 @@ class SolanaRpc:
             "mint_authority": info.get("mintAuthority"),
             "freeze_authority": info.get("freezeAuthority"),
             "is_initialized": info.get("isInitialized"),
+            "extensions": self.parse_extensions(info.get("extensions") or []),
         }
+
+    # Token-2022 extension names that can restrict holders after purchase, as
+    # returned by `mint_info`. Each is a hazard the authority comparison alone
+    # would miss, so they are surfaced explicitly rather than left in a blob.
+    #
+    # `pausableConfig` matters most: it lets the issuer halt every transfer
+    # while both mint and freeze authority read 'revoked'. An earlier version
+    # of this table listed "pausable" under BENIGN, which was simply wrong.
+    HAZARD_EXTENSIONS = {
+        "transferHook": "a program is invoked on every transfer and can reject it",
+        "permanentDelegate": "a third party can move or burn tokens from any account",
+        "defaultAccountState": "new accounts can start frozen and stay frozen",
+        "transferFeeConfig": "the issuer can take a cut of every transfer",
+        "nonTransferable": "tokens cannot be transferred at all after minting",
+        "confidentialTransferMint": "balances and amounts are hidden from inspection",
+        "interestBearingConfig": "balances can be rebased by the issuer",
+        "pausableConfig": "the issuer can pause all transfers at will",
+        "scaledUiAmountConfig": "the displayed balance can be rescaled by the issuer",
+    }
+
+    BENIGN_EXTENSIONS = {
+        "metadataPointer", "tokenMetadata", "mintCloseAuthority", "immutableOwner",
+    }
+
+    @classmethod
+    def parse_extensions(cls, raw: list) -> dict:
+        """Normalise the extension list.
+
+        The RPC returns a list of {"extension": name, "state": {...}}. We keep
+        the names plus the bits of state that matter, and classify each as a
+        hazard or not. Unknown extensions are recorded as unknown — a new
+        Token-2022 extension we have never seen must not be silently benign.
+        """
+        present, hazards, unknown = [], [], []
+        for ext in raw or []:
+            if not isinstance(ext, dict):
+                continue
+            name = ext.get("extension") or ""
+            if not name:
+                continue
+            present.append(name)
+            state = ext.get("state") or {}
+            if name in cls.HAZARD_EXTENSIONS:
+                hazards.append({
+                    "extension": name,
+                    "hazard": cls.HAZARD_EXTENSIONS[name],
+                    "state": _trim_state(name, state),
+                })
+            elif name not in cls.BENIGN_EXTENSIONS:
+                unknown.append({"extension": name, "state": _trim_state(name, state)})
+        return {"present": present, "hazards": hazards, "unknown": unknown}
 
     def largest_accounts(self, mint: str, limit: int = 20) -> dict:
         """Holder concentration straight from the ledger."""

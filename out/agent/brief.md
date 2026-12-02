@@ -1,14 +1,20 @@
-*groundtruth* — aggregator audit · 2026-12-02 12:30 UTC
-_scanned 3 · source seed:forced_
+*groundtruth* — aggregator audit · 2026-12-02 12:33 UTC
+_scanned 12 · source live:new_pools_
 
-⚪ *2 inconclusive* — one plane was unreadable:
-  • *WSOL* — The aggregator's claim could not be read, so there was nothing to compare the ledger against. This i
-  • *BONK* — The aggregator's claim could not be read, so there was nothing to compare the ledger against. This i
+⚪ *1 inconclusive* — one plane was unreadable:
+  • *BUTTHOLE* — Both sources answered but neither carried a usable authority field, so they were never actually comp
 
-🟢 *1 consistent* — index and ledger agree:
-  ✅ *USDC*
+🟢 *11 consistent* — index and ledger agree:
+  ✅ *ATCM*
+  ✅ *Jiew*
+  ✅ *STENKS*
+  ✅ *GNB*
+  ✅ *QUIZ*
+  ✅ *GLV*
+  ✅ *Forever*
+  ✅ *PAYDAY*
 
-_7 finding(s) total. Full memo per token in the run output._
+_14 finding(s) total. Full memo per token in the run output._
 
 _On-chain data provided by GeckoTerminal · Powered by Coingecko API · ledger via Solana RPC_
 _Verdicts, severity levels and rule names on this page are computed by groundtruth, not fields returned by CoinGecko API._
