@@ -162,10 +162,28 @@ let clients back off correctly instead of guessing.
 ## Submission links
 
 - **Public GitHub repository:** https://github.com/kaka0608/groundtruth
-- **Demo video (≤3 min):** [FILL IN after upload] — recorded from
-  `demo/demo_audit.py`, ~90 s
+- **Demo video (≤3 min):** ⚠️ **needs upload** — the file is rendered and ready at
+  `demo/groundtruth-demo-narrated.mp4` (84 s, 4.4 MB, 1600×1000 H.264 + AAC
+  narration, mean volume −20.3 dB). It must be uploaded to YouTube / Loom / X
+  because the form requires a public URL.
 - **Live app / demo:** the dashboard is a static HTML file in the repo
   (`out/index.html`); the runnable artefact is the CLI, so the repo link covers it.
+
+## Video — what it shows, in order
+
+Rendered from real command output, 9 beats, 84 s:
+
+| # | beat | what is on screen |
+|---|---|---|
+| 1 | CoinGecko publishes the authority itself | `audit USDC` — the claim is read, not assumed |
+| 2 | so reading the chain is not a product | the comparison is |
+| 3 | USDC: claim accurate | `consistent`, both planes agree |
+| 4 | BRK.Bx: the index has **no** claim | silence is not a clean bill |
+| 5 | ledger says both live + 6 extensions | `permanentDelegate`, `transferHook`, … |
+| 6 | SI: authorities revoked, `transferFeeConfig` | still not sellable at the shown price |
+| 7 | runs on cron, remembers, reports deltas | `agent --once`, `0 changed` on a repeat run |
+| 8 | missing plane is not agreement | the two regression tests |
+| 9 | two planes, one comparison | attribution |
 
 ## README checklist (from the rules)
 

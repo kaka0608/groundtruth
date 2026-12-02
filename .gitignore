@@ -7,3 +7,9 @@ __pycache__/
 # opens first, and it renders without running anything.
 out/*
 !out/index.html
+
+# The silent cut stays tracked (it is what record_demo.py regenerates). The
+# narrated cut is a build artefact of add_narration.py and is uploaded to a
+# video host, so it does not need to live in git.
+demo/*-narrated.mp4
+demo/narration.json

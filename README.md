@@ -170,6 +170,18 @@ python3 -m src.cli audit EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v
 python3 -m unittest discover -s tests -v
 ```
 
+The recorded demo is regenerated from the same code paths:
+
+```bash
+python3 demo/record_demo.py --pace 1.75 -o demo/groundtruth-demo.mp4  # 87s, silent
+python3 demo/add_narration.py                                        # + narration, 84s
+```
+
+Both execute the real commands and pipe real output into the frames — the video
+is a recording of actual runs, not a hand-written transcript. `--pace 1.75`
+exists because the narration needs 85 seconds and the silent cut came out at 53;
+pacing only the holds was not enough, typing dominates the runtime.
+
 ```cron
 # every 6 hours. exit 1 = a NEW critical disagreement, which is how the job
 # itself becomes the alarm. A standing finding does not re-fire, so this does

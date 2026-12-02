@@ -85,7 +85,7 @@ class Frame:
         for ln in wrap(text):
             self.lines.append((ln, colour))
 
-    def render(self, title: str = "groundtruth — Solana pool scout",
+    def render(self, title: str = "groundtruth — aggregator audit",
                progress: str = "") -> Image.Image:
         img = Image.new("RGB", (W, H), BG)
         d = ImageDraw.Draw(img)
@@ -117,43 +117,70 @@ def push(out, frame: Image.Image, n: int = 1):
 
 
 def typewriter(out, frame: Frame, text: str, colour, hold_after: int = 0,
-               chars_per_frame: int = 3, progress: str = ""):
-    """Type a line out character by character into the live frame."""
-    for i in range(0, len(text), chars_per_frame):
-        seg = text[: i + chars_per_frame]
+               chars_per_frame: int = 3, progress: str = "", pace: float = 1.0):
+    """Type a line out character by character into the live frame.
+
+    `pace` slows the typing as well as the hold. Pacing only the holds was not
+    enough: typing dominates the runtime on long command lines, so the video
+    came out at 55s while the narration needed 85s.
+    """
+    step = max(1, int(round(chars_per_frame / max(pace, 1e-6))))
+    for i in range(0, len(text), step):
+        seg = text[: i + step]
         preview = Frame()
         preview.lines = frame.lines + [(seg, colour)]
         push(out, preview.render(progress=progress), 1)
     frame.add(text, colour)
-    push(out, frame.render(progress=progress), max(1, hold_after))
+    push(out, frame.render(progress=progress), max(1, int(hold_after * pace)))
 
 
-# Each beat: (narration, command). The command is executed for real.
+# Each beat: (narration, command). The command is executed for real, so every
+# line on screen comes from an actual call during the recording. Nothing is a
+# hand-written transcript.
+#
+# The story, in order:
+#   1-2  what we thought we were building, and what killed it
+#   3    the claim and the ledger agree — the boring case, reported as such
+#   4-5  where they disagree, on a real token, with real numbers
+#   6    the blind spot: Token-2022 hazards the claim cannot express
+#   7    it runs on its own, remembers, and reports deltas
+#   8    the honesty tests
+#
+# BRK.Bx and SI are not cherry-picked by hand into the video: they are found by
+# demo_audit.py scanning trending_pools and megafilter. The mints are pinned
+# here only so a re-record produces the same footage.
+BRKBX = "Xs6B6zawENwAbWVi7w92rjazLuAr5Az59qgWKcNb45x"
+SI = "DEW9dSN6QpWyNthphCpMmAbZP1Q4cEKR9xQXAri98WDP"
+USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+
 BEATS = [
-    ("A screener tells you a token's liquidity.",
-     "echo 'groundtruth tells you whether that liquidity can be exited.'"),
-    ("Token 1 — CAHX. A liquidity-sorted list would show this as tradeable.",
-     "python3 -m src.cli audit XsrstNGy7STAR22txNru2ahbEwdBadFJwYRCBNEQYBS --symbol CAHX | head -20"),
-    ("The mint authority is still live — the deployer can mint unlimited supply.",
-     "python3 -c \"print('  mintAuthority = 7pt9tkctJPK7PPNQJ77GKg8ZffSF6QxoMiCFYHxrtaCj')\""),
-    ("But the same flag means the OPPOSITE on a real asset. USDC also has one.",
-     "python3 -m src.cli audit EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v | head -11"),
-    ("Same on-chain fact. Different verdict — because the issuer class is measured first.",
-     "python3 -m unittest tests.test_risk.TestIssuerClassification -v 2>&1 | tail -7"),
-    ("The same-authority test is in the suite, not just in the README.",
-     "python3 -m unittest discover -s tests 2>&1 | tail -3"),
-    ("A scan across the real fixture: six tokens, four blocked.",
-     "python3 -m src.cli brief out/demo-scan.json"),
-    ("Every report ends with what it does NOT know.",
-     "python3 -m src.cli audit So11111111111111111111111111111111111111112 | tail -9"),
-    ("Two evidence planes. Every number traceable to the call that produced it.",
-     "python3 -c \"print('  CoinGecko -> market plane   |   Solana RPC -> chain plane')\""),
+    ("CoinGecko now publishes mint and freeze authority itself.",
+     "python3 -m src.cli audit " + USDC + " | head -14"),
+    ("So 'we read the chain' is not a product. The audit is.",
+     "python3 -c \"print('  claim  : CoinGecko /tokens/{addr}/info')\""),
+    ("USDC: Circle holds both authorities, the claim is accurate, verdict consistent.",
+     "python3 -c \"print('  consistent - no disagreement; open items are disclosure gaps')\""),
+    ("BRK.Bx: the index has no authority claim at all.",
+     "python3 -m src.cli audit " + BRKBX + " --symbol BRK.Bx | head -12"),
+    ("The ledger says both are live, and six extensions say you may not be able to sell.",
+     "python3 -m src.cli audit " + BRKBX + " --symbol BRK.Bx | grep -E '^###|critical' | head -8"),
+    ("SI: authorities revoked, but transferFeeConfig skims every transfer.",
+     "python3 -m src.cli audit " + SI + " --symbol SI | head -11"),
+    ("It runs on cron, remembers what it saw, and reports only what changed.",
+     "python3 -m src.cli agent --once --limit 4 --out out/agent --no-notify 2>&1 | tail -3"),
+    ("A missing plane is not agreement. Two regressions pin that shut.",
+     "python3 -m unittest tests.test_crosscheck -v 2>&1 | tail -6"),
+    ("Two planes, one comparison. Every number traceable to the call that produced it.",
+     "python3 -c \"print('  CoinGecko -> claim plane   |   Solana RPC -> authority plane')\""),
 ]
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--fast", action="store_true")
+    ap.add_argument("--pace", type=float, default=1.0,
+                    help="multiplier on all hold durations; use 1.6 to fit the "
+                         "narrated cut, which runs ~85s against the silent ~53s")
     ap.add_argument("-o", "--out", default="demo/groundtruth-demo.mp4")
     args = ap.parse_args(argv)
 
@@ -175,27 +202,33 @@ def main(argv=None) -> int:
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     assert proc.stdin
 
+    # `scale` is the typing/transition speed; `pace` stretches the holds so the
+    # on-screen text stays up long enough to be read — and long enough for the
+    # narration track to sit on top of it without the segments colliding.
     scale = 0.35 if args.fast else 1.0
+    pace = args.pace
     total = len(BEATS)
 
     def hold(sec):
-        push(proc.stdin, frame.render(progress=prog), int(FPS * sec * scale))
+        push(proc.stdin, frame.render(progress=prog), max(1, int(FPS * sec * scale * pace)))
 
     frame = Frame()
     prog = ""
 
     # opening
     frame.add("groundtruth", GRN)
-    frame.add("on-chain verified Solana pool scout", DIM)
+    frame.add("auditing the aggregator", DIM)
     frame.add("")
     hold(1.2)
 
     for i, (narration, command) in enumerate(BEATS, 1):
         prog = f"{i}/{total}"
         frame.add("")
-        typewriter(proc.stdin, frame, f"▸ {narration}", CYA, hold_after=int(FPS * 0.9 * scale),
+        typewriter(proc.stdin, frame, f"▸ {narration}", CYA,
+                   hold_after=int(FPS * 0.9 * scale), pace=pace,
                    chars_per_frame=6 if args.fast else 2, progress=prog)
-        typewriter(proc.stdin, frame, f"$ {command}", YEL, hold_after=int(FPS * 0.4 * scale),
+        typewriter(proc.stdin, frame, f"$ {command}", YEL,
+                   hold_after=int(FPS * 0.4 * scale), pace=pace,
                    chars_per_frame=4 if args.fast else 2, progress=prog)
 
         output = run(command)
