@@ -49,12 +49,28 @@ def discover(cg: CoinGecko, limit: int = 10) -> tuple[list[Candidate], str]:
         out, seen = [], set()
         for p in pools:
             attrs = p.get("attributes") or {}
-            base = (attrs.get("base_token") or {})
-            addr = base.get("address")
-            if not addr or addr in seen:
+            # Response shape (2026-12): the mint lives in relationships.base_token,
+            # the pool address in attributes.address. Older payloads put a
+            # base_token object inside attributes; support both.
+            mint = None
+            rel = (p.get("relationships") or {}).get("base_token") or {}
+            mint = ((rel.get("data") or {}) or {}).get("id")
+            if mint and "_" in mint:  # "solana_<mint>" → strip network prefix
+                mint = mint.split("_", 1)[1]
+            if not mint:
+                base = attrs.get("base_token") or {}
+                mint = base.get("address")
+            if not mint or mint in seen:
                 continue
-            seen.add(addr)
-            out.append(Candidate(mint=addr, symbol=base.get("symbol", ""),
+            seen.add(mint)
+            sym = (attrs.get("base_token_symbol")
+                   or ((attrs.get("base_token") or {}) or {}).get("symbol") or "")
+            if not sym:
+                # pool name is "<base> / <quote>" — take the base side as a label
+                nm = attrs.get("name") or ""
+                if " / " in nm:
+                    sym = nm.split(" / ")[0].strip()
+            out.append(Candidate(mint=mint, symbol=sym,
                                  source="coingecko.new_pools", raw=attrs))
             if len(out) >= limit:
                 break

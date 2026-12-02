@@ -1,13 +1,13 @@
 # USDC — USD Coin
 
-`EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v`  ·  audited 2026-12-02 10:29 UTC
+`EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v`  ·  audited 2026-12-02 11:52 UTC
 
 **NO BLOCKING FINDING** — checks passed on the evidence available below.
 
 | | |
 |---|---|
 | Issuer class | `established` _(curated registry — assertion, not measurement)_ |
-| On-chain supply | 8,356,567,761 USDC _(Solana RPC)_ |
+| On-chain supply | 8,344,826,529 USDC _(Solana RPC)_ |
 | DEX liquidity | unknown — CoinGecko returned no pool _(unavailable)_ |
 
 **Findings:** ⚪ LOW 3 · 🟢 OK 1
@@ -34,7 +34,7 @@ _Evidence:_ `reason`=token_pools: HTTP 401
 
 mintAuthority = BJE5MMbqXjVwjAF7oxwPYXnTXDyspzZyt4vwenNw5ruG. On a large, deep, widely held asset this is a normal issuer control (supply policy, redemptions), not a rug switch. It does mean supply is not fixed — treat reported supply as current, not final. This verdict is explicitly conditioned on scale: the same flag on a thin new token is critical.
 
-_Evidence:_ `mint_authority`=BJE5MMbqXjVwjAF7oxwPYXnTXDyspzZyt4vwenNw5ruG, `issuer_class`=established, `supply_ui`=8356567760.962089
+_Evidence:_ `mint_authority`=BJE5MMbqXjVwjAF7oxwPYXnTXDyspzZyt4vwenNw5ruG, `issuer_class`=established, `supply_ui`=8344826529.034639
 
 ## What this audit does not know
 
