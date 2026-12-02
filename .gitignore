@@ -1,5 +1,9 @@
 .env
 __pycache__/
 *.pyc
-out/*.json
-!out/demo-scan.json
+
+# Generated run output — not source. Everything regenerates from a run.
+# The dashboard is the one artefact worth committing: it is what a reader
+# opens first, and it renders without running anything.
+out/*
+!out/index.html

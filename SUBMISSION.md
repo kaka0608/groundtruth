@@ -7,131 +7,163 @@ as of 2026-12-02 and matches the committed repo.
 
 ## 3. Project name and one-line pitch
 
-**groundtruth** — On-chain verified Solana pool scout. A screener tells you a
-token's liquidity; groundtruth tells you whether that liquidity can be exited, by
-reading the mint account on Solana and reporting where the ledger contradicts the
-market.
+**groundtruth** — An audit of the aggregator. CoinGecko publishes a safety claim
+about a Solana token; Solana is the authority. groundtruth runs on a schedule,
+compares the two, and reports where they disagree — plus the Token-2022 hazards
+that `/tokens/{addr}/info` structurally cannot express.
 
 ---
 
 ## 4. What role does Coingecko API play in your project?
 
-CoinGecko is the **market plane** — half of the audit, not a decoration.
+CoinGecko is **one of the two planes being compared** — the claim side. The
+product does not exist without it: with no published claim there is nothing to
+audit and the tool collapses into a plain mint-authority checker.
+
+The important detail is that we treat CoinGecko's data as a *claim to be
+verified*, not as ground truth. That is the whole design.
 
 **Endpoints used:**
 
-- `GET /onchain/networks/solana/tokens/{address}` — name, symbol, price, FDV, and
-  `total_reserve_in_usd`. This is where the liquidity figure comes from, and the
-  liquidity figure is the thing the on-chain checks get compared *against*.
-- `GET /onchain/networks/solana/tokens/{address}/pools` — per-pool reserve, used
-  as a fallback when the token endpoint reports no reserve.
+- `GET /onchain/networks/solana/tokens/{address}/info` — **the core endpoint**.
+  Returns `mint_authority`, `freeze_authority`, `holders.count`,
+  `distribution_percentage`, `gt_score`. This is the claim that
+  `crosscheck.extract_claim()` parses and the ledger is compared against.
+- `GET /onchain/networks/solana/new_pools` — live candidate discovery.
+- `GET /onchain/networks/solana/trending_pools` — established-token discovery.
+  Both hazard examples in the demo came from here and from `megafilter`.
+- `GET /onchain/pools/megafilter` — server-side pre-filter, keeps the audit list
+  affordable.
+- `GET /onchain/networks/solana/tokens/{address}` — price, FDV, reserve.
 - `GET /onchain/simple/networks/solana/token_price/{addresses}` — DEX-derived
-  price, so a token does not need a CEX listing to be priced.
-- `GET /onchain/networks/solana/new_pools` — candidate discovery (Analyst tier).
-- `GET /onchain/pools/megafilter` — server-side pre-filter so the expensive
-  on-chain audit only runs on plausible candidates (Analyst tier).
-- `GET /onchain/networks/solana/trending_pools` — secondary discovery signal.
+  price, no CEX listing required.
 
-**Why it drives the product, not just decorates it:** the core finding is a
-*disagreement* between two planes. Without CoinGecko there is no market claim to
-disagree with — the product would collapse into a plain mint-authority checker.
-The headline cross-plane rule (`plane.mint_vs_liquidity`) fires precisely when
-CoinGecko reports deep liquidity while Solana reports a live mint authority: the
-market prices the token as tradeable and the deployer can still dilute it to zero.
+**Why it drives the product:** the headline finding is a *disagreement* between
+two planes. `audit.mint_authority_optimistic` fires when the index reports no
+mint authority while the ledger shows one live — a buyer sizing a position on
+the index's claim is exposed to dilution the index says cannot happen. The
+mirror rule, `audit.mint_authority_pessimistic`, fires when the index is more
+cautious than the chain; it is reported as `info`, because being wrong in the
+safe direction is a staleness problem, not a hazard.
 
-**Attribution:** every rendered figure names its plane inline — `(CoinGecko)` on
-price and liquidity, `(Solana RPC)` on supply and authorities — and each memo ends
-with a Sources block repeating the exact endpoint. The dashboard prints a source
-tag beside every fact.
+**Attribution:** the accepted phrasing from CoinGecko's attribution guide —
+*"On-chain data provided by GeckoTerminal"* and *"Powered by Coingecko API"*,
+hyperlinked — appears on every brief, every memo and the dashboard footer. The
+strings are defined once in `crosscheck.py` and imported by the renderers so
+they cannot drift.
 
-**Rate-limit handling that is itself a design decision:** when CoinGecko returns
-429 the liquidity value is stored as `None` and rendered as **"unknown"**, never
-as zero. A data outage and an empty pool are different facts — `liquidity.unavailable`
-is LOW severity, `liquidity.none` is HIGH. A unit test asserts this distinction,
-because conflating them turns an API hiccup into a false scare finding.
+**Label ownership** (per `KIT.md`): every renderer states that verdicts,
+severity levels and rule names are computed by groundtruth, not returned by
+CoinGecko. Each finding also carries `owner: "groundtruth"` in its JSON.
+
+**Rate-limit honesty:** on a 429 the field becomes `None` and renders as
+**"unknown"**, never zero. A data outage and an empty pool are different facts.
+More importantly, an unreadable plane produces `inconclusive`, not `consistent` —
+a test pins this shut.
 
 ---
 
 ## 5. How does your project use Solana?
 
-Solana is the **chain plane** — the half of the audit no aggregator can supply.
-Read over JSON-RPC against `https://api.mainnet-beta.solana.com`:
+Solana is the **authority plane** — the only thing that can contradict the index,
+because it is the only thing the index is describing. Read over JSON-RPC against
+`https://api.mainnet-beta.solana.com`:
 
 - `getAccountInfo` (`jsonParsed`) — `mintAuthority`, `freezeAuthority`, `supply`,
-  `decimals`, owner program. A non-null `mintAuthority` is the deployer's live
-  ability to mint unlimited supply; a non-null `freezeAuthority` lets them freeze
-  a holder's account so it cannot transfer out while the market still shows a price.
+  `decimals`, owner program, **and the Token-2022 extension list**.
 - `getTokenLargestAccounts` — top holder balances, for concentration.
 - `getTokenSupply` — cross-check before dividing concentration percentages.
 
 **Findings that exist only because we read the chain:**
 
-- `mint.authority_live` — supply can be inflated at will
-- `mint.freeze_live` — holder accounts can be frozen (honeypot switch)
-- `holders.concentration` — a single account holds N% of supply
-- `plane.mint_vs_liquidity` — the cross-plane finding: market prices it as
-  tradeable, chain says the deployer can still mint. Both true at once; the
-  second decides the outcome.
-- `plane.supply_mismatch` — reported FDV disagrees with price × on-chain supply
+- `audit.token2022_<extension>` — **critical**. Token-2022 hazards live in
+  extensions, not in authority fields. `permanentDelegate` lets a third party
+  move or burn tokens from any holder's account; `transferHook` runs a program on
+  every transfer that can reject it; `pausableConfig` halts all transfers;
+  `defaultAccountState` can start new accounts frozen.
+- `audit.token2022_unknown_extension` — **medium**. An extension this audit does
+  not recognise is an open question, never assumed benign.
+- `audit.claim_missing_*` — the index answered but carried no usable authority
+  value, so its position cannot be verified.
+- `audit.mint_authority_optimistic` / `audit.freeze_authority_optimistic` —
+  **critical**. The index says the hazard is gone; the chain says it is live.
+- `audit.holders_freshness` — holder distribution is a snapshot with a timestamp,
+  not a live count.
 
-Token-2022 mints are detected by owner program
-(`TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb`) and, when unparsed, reported as a
-disclosure gap rather than assumed safe.
+**Why this needed Token-2022, not just authorities:** every mint in the live
+`new_pools` feed during this build was Token-2022. An earlier version of the
+audit merely *disclaimed* extensions; that disclaimer covered most of the
+product's own output. `jsonParsed` already returns the extension list — reading
+it is what turned the audit from a disclaimer into a finding.
 
-**Verified discrimination on mainnet:** of six real tokens audited, USDC and WSOL
-came back `NO BLOCKING FINDING` while CAHX, VNTX, XYZON and DARX came back
-`DO NOT TRADE` — same rules, different measured scale. XYZON has a live mint
-authority over a supply of **seven tokens**.
+**Live evidence (real mainnet data, 2026-12-02):**
+
+| token | CoinGecko `/info` | Solana ledger | extensions | verdict |
+|---|---|---|---|---|
+| `BRK.Bx` `Xs6B6zaw…45x` | no mint/freeze claim | **live / live** | `permanentDelegate`, `defaultAccountState`, `transferHook`, `pausableConfig`, `confidentialTransferMint`, `scaledUiAmountConfig` | **DO NOT TRADE**, 6 critical |
+| `SI` `DEW9dSN6…WDP` | no mint/freeze claim | revoked / revoked | `transferFeeConfig` | **DO NOT TRADE** |
+| USDC | `yes` / `yes`, 9.6M holders | live / live | `metadataPointer`, `tokenMetadata` | `consistent` |
+| BONK | revoked / revoked, 1.02M holders | revoked / revoked | — | `consistent` |
+
+USDC and BONK are the honest boring case: the claim is accurate and the audit
+says so. A tool that flagged USDC would be useless.
 
 ---
 
 ## 6. Team members' X handles
 
-> **[FILL IN]** — needs the operator's X handle(s).
+> **[@rakatzy](https://x.com/rakatzy)** — *(confirm before submitting)*
 
 ---
 
 ## 7. Any feedback on building with Coingecko API? (optional)
 
-**1. The public tier rate limit makes onchain endpoints unusable without a key.**
-`/onchain/networks/solana/new_pools` returns `401 Requests without API key are not
-allowed` even though sibling onchain endpoints like
-`/onchain/networks/solana/tokens/{addr}` work unauthenticated. That asymmetry is
-not documented and cost time — an unauthenticated GET on `new_pools` returns a
-plain 401 with no hint that the rest of the onchain surface is open.
+**1. `/tokens/{addr}/info` is excellent, and it obsoleted our original pitch.**
+Genuinely: shipping `mint_authority`, `freeze_authority` and holder distribution
+in one payload is the right call, and it saved us an RPC round-trip per token.
+It also killed our first product idea — reading the mint account ourselves — the
+moment we found it. That is a compliment, not a complaint, but it does mean
+anything built on "the aggregator doesn't have this" needs to re-check the
+endpoint list before shipping.
 
-**2. 429 responses carry no `Retry-After` header.**
-The body is
+**2. Token-2022 extensions are the gap that remains.** `/info` reports the
+authority pair but not the extension list. On Solana, `permanentDelegate`,
+`transferHook`, `pausableConfig` and `defaultAccountState` restrict holders
+*without touching either authority* — so a token can show `mint_authority: no,
+freeze_authority: no` and still be unsellable. Since
+`getAccountInfo(jsonParsed)` returns the extension list for free, surfacing even
+a boolean like `has_transfer_hook` / `has_permanent_delegate` would let a whole
+class of safety tooling be built on the aggregated payload alone. This is the
+single highest-value addition for Solana token safety, and it is one extra field.
+
+**3. Public-tier asymmetry on the onchain surface costs real time.**
+`/onchain/networks/solana/new_pools` returns `401 Requests without API key are
+not allowed`, while sibling endpoints such as
+`/onchain/networks/solana/tokens/{addr}` answer unauthenticated. The asymmetry is
+not documented and the 401 body carries no hint that the rest of the surface is
+open. A per-endpoint tier table would save that discovery.
+
+**4. `pro-api.coingecko.com` / `x-cg-pro-api-key` reads as "Pro tier" but is the
+platform.** Every paid plan uses it, including Analyst. The error when a paid key
+is sent to `api.coingecko.com` is `10010` and does say to switch hosts — that
+part is good — but the header name leads people to mislabel their own tier. We
+did, out loud, before checking which endpoints answered. Minor, and worth a line
+in the auth docs.
+
+**5. 429 responses carry no `Retry-After`.** The body is
 ```json
 {"status":{"error_code":429,"error_message":"You've exceeded the Rate Limit..."}}
 ```
-with no machine-readable reset. A `Retry-After` or `reset_at` field would let
-clients back off correctly instead of guessing. Right now a public-tier client
-must poll blindly, and the burst limit is aggressive enough (a 7-endpoint sweep
-trips it) that guessing wastes minutes.
-
-**3. `total_reserve_in_usd` is present but not always populated.**
-On `/onchain/networks/solana/tokens/{addr}` the field exists but is empty for
-some tokens that *do* have pools. Falling back to
-`/tokens/{addr}/pools` and taking `max(reserve_in_usd)` works, but a client has to
-discover that by trial. Documenting "reserve may be absent even when pools exist,
-use the pools endpoint" would save that discovery.
-
-**4. Suggestion: expose authority state in the token payload.**
-`/onchain/networks/solana/tokens/{addr}` already returns `total_supply` and
-market data. Adding `mint_authority_present: bool` and
-`freeze_authority_present: bool` — both trivially derivable from the mint account
-— would let a whole class of safety tooling be built without a separate RPC
-dependency. It is the single highest-value field an aggregator could expose for
-Solana token safety, and it costs one `getAccountInfo` per token server-side.
+with no machine-readable reset. A `Retry-After` header or `reset_at` field would
+let clients back off correctly instead of guessing.
 
 ---
 
 ## Submission links
 
 - **Public GitHub repository:** https://github.com/kaka0608/groundtruth
-- **Demo video (≤3 min):** [FILL IN after upload] — file ready at
-  `demo/groundtruth-demo.mp4` (51 s, 2.8 MB, 1600×1000 H.264)
+- **Demo video (≤3 min):** [FILL IN after upload] — recorded from
+  `demo/demo_audit.py`, ~90 s
 - **Live app / demo:** the dashboard is a static HTML file in the repo
   (`out/index.html`); the runnable artefact is the CLI, so the repo link covers it.
 

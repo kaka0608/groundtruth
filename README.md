@@ -1,9 +1,8 @@
 # groundtruth
 
-**On-chain verified Solana pool scout.** A screener tells you a token's liquidity.
-groundtruth tells you whether that liquidity can be exited — by reading the mint
-account on Solana itself and comparing what the ledger enforces against what the
-market is pricing.
+**An audit of the aggregator.** CoinGecko publishes a claim about a Solana token.
+Solana is the authority. groundtruth runs on a schedule, compares the two, and
+reports the disagreements — plus the hazards the claim structurally cannot see.
 
 Built for the [Long Tail: AI Agents with Coingecko Data](https://superteam.fun/earn/listing/long-tail-ai-agents-with-coingecko-data)
 hackathon, AI Agents track.
@@ -11,94 +10,138 @@ hackathon, AI Agents track.
 ![dashboard](screenshots/dashboard.png)
 
 <p align="center">
-  <img src="screenshots/cli-dangerous.png" width="47%" alt="a token with a live mint authority">
-  <img src="screenshots/cli-usdc.png" width="47%" alt="the same flag on a governed issuer">
+  <img src="screenshots/cli-dangerous.png" width="47%" alt="a token whose authority claim cannot be verified and whose extensions block sales">
+  <img src="screenshots/cli-usdc.png" width="47%" alt="a token where the claim and the ledger agree">
 </p>
-<p align="center"><em>Same on-chain fact, opposite verdicts — the difference is measured issuer scale.</em></p>
+<p align="center"><em>Same audit, opposite verdicts. The difference is what the two planes actually say.</em></p>
 
 ---
 
-## The problem this solves
+## Why this exists, and why it changed shape
 
-Solana memecoin screeners rank by liquidity, volume and holder count. All three
-are *market* signals, and all three can be true while the token is unexitable:
+The original idea was a pool scout: read the mint account over Solana RPC and
+warn about live mint and freeze authorities that a liquidity screener would miss.
+That was a real gap — until CoinGecko shipped `/onchain/networks/{net}/tokens/{addr}/info`,
+which returns `mint_authority`, `freeze_authority` and holder distribution
+directly. Once the aggregator publishes the safety fields, "we read the chain" is
+not a product. It is a duplicate.
 
-| what the screener shows | what the chain says |
+The interesting question survives, though, and it is a better one:
+
+> An index publishes a claim. A claim can be stale, or incomplete, or simply
+> wrong. What reads the ledger and checks?
+
+**That is the product.** groundtruth treats CoinGecko as one of two planes and
+makes the comparison the output. It is a monitoring agent for the gap between
+what an index says and what a chain enforces.
+
+Three deliverables, one per failure mode:
+
+| failure mode | what groundtruth does |
 |---|---|
-| `$84,000 liquidity` ✅ | `mintAuthority = 7pt9tkct…` 🔴 |
-| `$12,400 liquidity` ✅ | `freezeAuthority = JDq14BWv…` 🔴 |
-| `price $0.0043, 24h +38%` ✅ | supply is 7 tokens across 11 holders 🔴 |
-
-None of those tokens is a rug *yet*. All of them can become one at the moment the
-deployer signs a transaction. A liquidity-ranked screener will surface every one
-of them as an opportunity.
-
-**The finding that no single-source screener can produce is the disagreement.**
-groundtruth reads both planes and prints where they contradict each other. On a
-live demo run against Solana mainnet it blocked 4 of 6 tokens that a
-liquidity-sorted list would have ranked as tradeable.
+| The claim is stale or wrong | compares claim vs ledger per token, names which plane said what |
+| The claim is structurally blind | reads Token-2022 extensions, which `/info` does not report |
+| Nobody is watching | runs on cron, keeps state, reports only deltas, exits non-zero on new criticals |
 
 ---
 
-## The design decision that matters
+## Live evidence
 
-`mintAuthority != null` is the **same on-chain fact** on USDC and on a
-three-hour-old memecoin. The meaning is opposite:
+Two tokens pulled from live feeds during a real run, both with CoinGecko
+reporting no usable authority state:
 
-- on USDC it is Circle's supply policy — a governed issuer's control
-- on a thin new token it is a switch that dilutes holders to zero
+| token | CoinGecko `/info` | Solana ledger | Token-2022 extensions | verdict |
+|---|---|---|---|---|
+| `SI` `DEW9dSN6…WDP` | `mint_authority: null`, `freeze_authority: null` | revoked / revoked | `transferFeeConfig` | **DO NOT TRADE** |
+| `BRK.Bx` `Xs6B6zaw…45x` | `mint_authority: null`, `freeze_authority: null` | **live / live** | `permanentDelegate`, `defaultAccountState`, `transferHook`, `pausableConfig`, `confidentialTransferMint`, `scaledUiAmountConfig` | **DO NOT TRADE** — 6 critical |
 
-A checker that flags both as critical is useless: it says "do not trade" about
-USDC. A checker that flags neither is dangerous. So the engine **classifies the
-issuer first**, from measured scale — supply, pool depth, holder count — and only
-then interprets the authority:
+`BRK.Bx` is the case that makes the point. An authority-only review sees a token
+whose current state cannot be verified. The ledger shows both authorities live
+**and** six extensions, including `permanentDelegate` — a third party can move or
+burn tokens out of any holder's account — and `transferHook`, a program invoked
+on every transfer that can reject it. Selling is not guaranteed to work, and
+nothing in the aggregated payload says so.
 
-| issuer class | live mint authority | live freeze authority |
-|---|---|---|
-| `established` (deep, widely held) | INFO — issuer policy | LOW — compliance control |
-| `emerging` (thin, few holders) | **CRITICAL — do not trade** | **HIGH — honeypot shape** |
-| `unknown` (no scale data) | CRITICAL, and the report says the class is unknown | HIGH |
+Both tokens were found by scanning live feeds, not chosen by hand. `BRK.Bx` came
+from `trending_pools`, `SI` from `megafilter`.
 
-When both data planes are rate-limited the classification falls back to a small
-curated registry (`src/known_assets.py`), and every report **labels which source
-it used** — `measured` or `registry — assertion, not measurement`. A registry hit
-is never presented as a measurement.
+---
 
-This is asserted by tests, not just claimed:
-`test_same_flag_two_verdicts` feeds an identical `mint_authority` value into two
-tokens that differ only in scale and asserts opposite verdicts.
+## The rule the whole codebase is built around
+
+**A missing plane is not agreement. Unknown is not safe.**
+
+This is not a slogan; it is the bug this project hit twice and now pins with
+tests.
+
+- `/tokens/{addr}/info` returns `401` without an Analyst key. The first
+  implementation compared an empty claim against a live ledger and returned
+  `consistent` — turning an outage into a clean bill of health.
+- CoinGecko answers `200` for some brand-new mints but returns `null` for both
+  authority fields. The ledger answers `revoked`. The second implementation
+  scored that as agreement too: two unknowns silently treated as a match.
+
+Both now produce `inconclusive`, and `consistent` additionally requires that at
+least one field was actually compared on both sides:
+
+```python
+def test_missing_claim_never_reports_consistent(self):
+    ledger = ledger_parsed(mint_auth="SomeLiveAuthorityKey")
+    findings = compare(CLAIM_DOWN, ledger, "mint1", "SYN")
+    verdict, _ = verdict_of(findings, CLAIM_DOWN, ledger)
+    self.assertNotEqual(verdict, "consistent")
+
+def test_null_claim_fields_never_report_consistent(self):
+    # real mints that triggered this: '中文币', 'W', 'BUTTHOLE'
+    self.assertEqual(comparable_pairs(claim, ledger), 0)
+    self.assertEqual(verdict_of(findings, claim, ledger)[0], "inconclusive")
+```
+
+Four verdicts, and the distinction between the last two is the point:
+
+| verdict | meaning |
+|---|---|
+| `do not trade` | a critical disagreement, or a hazard the claim cannot express |
+| `caution` | an open question that changes the risk picture |
+| `consistent` | both planes were read and at least one field was compared and agreed |
+| `inconclusive` | a plane was unreadable, or nothing was comparable — **not a pass** |
+
+Without an API key every token comes back `inconclusive` and the brief says why.
+That is the correct behaviour, not a bug to work around.
 
 ---
 
 ## How it works
 
 ```
-                    ┌──────────────────────────┐
-   candidate mints  │ discovery                 │  CoinGecko new_pools
-        │           │ (degrades to seed list)   │  or curated fallback
-        ▼           └──────────────────────────┘
-   ┌─────────────────────────────────────────────┐
-   │ audit                                       │
-   │                                             │
-   │  MARKET PLANE          CHAIN PLANE          │
-   │  CoinGecko             Solana RPC           │
-   │  ├ price               ├ getAccountInfo     │
-   │  ├ DEX liquidity       │   mintAuthority    │
-   │  └ pool reserve        │   freezeAuthority  │
-   │                        ├ getTokenLargest…   │
-   │                        └ supply             │
-   │                                             │
-   │         ▼ compare planes ▼                  │
-   │  issuer classification → rules → findings   │
-   └─────────────────────────────────────────────┘
-        │
-        ▼
-   memo.md · brief (telegram) · scan.json · dashboard.html
+   ┌──────────────────────────────────────────────────────────┐
+   │  discover         new_pools / trending_pools / megafilter │
+   │                   fallback to seed, always labelled       │
+   └──────────────────────┬───────────────────────────────────┘
+                          ▼
+   ┌──────────────────────────────────────────────────────────┐
+   │  CLAIM PLANE            LEDGER PLANE                     │
+   │  CoinGecko              Solana RPC                       │
+   │  /tokens/{addr}/info    getAccountInfo (jsonParsed)      │
+   │  ├ mint_authority       ├ mintAuthority                  │
+   │  ├ freeze_authority     ├ freezeAuthority                │
+   │  ├ holders.count        ├ supply / decimals              │
+   │  └ distribution         └ Token-2022 extensions          │
+   │                                                          │
+   │              ▼ compare, field by field ▼                 │
+   │   disagreement · blind spot · unknown → verdict          │
+   └──────────────────────┬───────────────────────────────────┘
+                          ▼
+   ┌──────────────────────────────────────────────────────────┐
+   │  diff against state  →  report only what changed         │
+   │  brief.md · memos/ · latest.json · agent-state.json       │
+   │  deliver: Telegram / webhook   exit 1 on new critical    │
+   └──────────────────────────────────────────────────────────┘
 ```
 
-Every finding carries `rule`, `severity`, `source`, the raw `evidence` values,
-and where possible a `reproduce` command. Findings are sorted by severity, never
-by execution order.
+Every finding carries `rule`, `severity`, the `claim` value, the `ledger` value,
+`owner: groundtruth` (because a verdict is ours, not a CoinGecko field) and the
+raw `evidence`. Findings sort by severity, never by execution order.
 
 ---
 
@@ -107,41 +150,24 @@ by execution order.
 No dependencies. Python 3.10+ standard library only.
 
 ```bash
-git clone <repo> && cd groundtruth
+git clone https://github.com/kaka0608/groundtruth && cd groundtruth
 
-# audit one token — full memo
+export COINGECKO_API_KEY=...   # Analyst tier; without it the claim plane is blind
+
+# the agent: one cycle, ready for cron
+python3 -m src.cli agent --once --limit 8 --out out/agent
+
+# or run forever on a host without cron
+python3 -m src.cli agent --loop --interval 3600
+
+# the demo sequence (~90s, every number live)
+python3 demo/demo_audit.py
+
+# one token, full memo
 python3 -m src.cli audit EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v
-
-# a token with a live mint authority
-python3 -m src.cli audit XsrstNGy7STAR22txNru2ahbEwdBadFJwYRCBNEQYBS
-
-# scan: discover candidates and audit each
-python3 -m src.cli scan --limit 8 --out out
-
-# offline / rate-limited demo — curated seed set, labelled as such
-python3 -m src.cli scan --mode seed --out out
-
-# build the dashboard
-python3 -m src.dashboard out/scan.json -o out/index.html
 
 # tests
 python3 -m unittest discover -s tests -v
-```
-
-Exit codes make it cron-usable: `0` clean, `1` a **new** critical disagreement
-found, `2` bad usage.
-
-## The agent
-
-`scan` is a one-shot command. `agent` is the autonomous mode: it decides what
-to look at, audits it, remembers what it saw, and reports only what changed.
-
-```bash
-# one cycle — drop this straight into cron
-python3 -m src.cli agent --once --limit 8 --out out/agent
-
-# hosts without cron: run forever, one cycle per hour
-python3 -m src.cli agent --loop --interval 3600
 ```
 
 ```cron
@@ -151,39 +177,19 @@ python3 -m src.cli agent --loop --interval 3600
 0 */6 * * * cd /path/to/groundtruth && /usr/bin/python3 -m src.cli agent --once >> /tmp/gt-agent.log 2>&1
 ```
 
-What makes it an agent rather than a command:
+### Why it is an agent and not a script
 
-- **It picks the targets.** `new_pools` on Solana by default; `--mode seed`
-  forces the curated set. A fallback to seed is always labelled `seed:fallback`
-  in the output — never disguised as live discovery.
-- **It keeps state.** `out/agent/agent-state.json` holds a fingerprint per
-  mint. The next run diffs against it, so yesterday's findings do not get
-  repeated as if they were new.
+- **It picks the targets.** `new_pools`, then `trending_pools`, then
+  `megafilter`. A fallback to the curated seed is labelled `seed:fallback` in the
+  output — never disguised as live discovery.
+- **It keeps state.** `agent-state.json` holds a fingerprint per mint (mint +
+  verdict + sorted rule names). The next run diffs against it.
 - **It reports deltas.** The brief opens with `N change(s)` or `no change`.
-- **It delivers.** Set `TG_TOKEN` + `TG_CHAT` for Telegram, or `AGENT_WEBHOOK`
-  for anything that accepts JSON. With neither set it writes to disk and says
-  so — it never pretends to have sent something.
-- **It fails loudly.** A new critical disagreement exits `1`. A monitor that
-  cannot fail is not a monitor.
-
-### The rule the agent is built around
-
-**A missing plane is not agreement.** If `/tokens/{addr}/info` returns 401 or
-the RPC is down, the comparison did not happen and the verdict is
-`inconclusive` — not `consistent`. An earlier version of this code returned
-"index and ledger agree" when the claim was empty, which converts an outage
-into a clean bill of health. `tests/test_crosscheck.py` pins that shut:
-
-```python
-def test_missing_claim_never_reports_consistent(self):
-    ledger = ledger_parsed(mint_auth="SomeLiveAuthorityKey")
-    findings = compare(CLAIM_DOWN, ledger, "mint1", "SYN")
-    verdict, _ = verdict_of(findings, CLAIM_DOWN, ledger)
-    self.assertNotEqual(verdict, "consistent")
-```
-
-Without `COINGECKO_API_KEY` every token comes back `inconclusive`, and the
-brief says why. That is the correct behaviour — not a bug to work around.
+  A monitor that repeats yesterday's findings gets muted.
+- **It delivers.** `TG_TOKEN` + `TG_CHAT` for Telegram, or `AGENT_WEBHOOK` for
+  anything that takes JSON. With neither set it writes to disk and says so — it
+  never claims to have sent something it did not send.
+- **It fails loudly.** A new critical disagreement exits `1`.
 
 ### Environment
 
@@ -201,74 +207,94 @@ export TG_TOKEN=...   TG_CHAT=...
 
 ## How Coingecko API is used
 
-CoinGecko is the **market plane** — it answers "what does the market believe this
-token is worth, and how deep is the pool". It is a core dependency, not a
-decoration: without it there is no liquidity figure to disagree with.
+CoinGecko is not decoration here — it is one half of the comparison, and the
+half that makes the product meaningful. Without a published claim there is
+nothing to audit.
 
 | endpoint | what it provides | where in code |
 |---|---|---|
-| `GET /onchain/networks/solana/tokens/{address}` | name, symbol, price, FDV, `total_reserve_in_usd` | `coingecko.token_info()` → `scout.market_snapshot()` |
-| `GET /onchain/networks/solana/tokens/{address}/pools` | per-pool reserve, used when the token endpoint has no reserve | `coingecko.token_pools()` |
-| `GET /onchain/simple/networks/solana/token_price/{addresses}` | DEX-derived price, no CEX listing required | `coingecko.onchain_token_price()` |
-| `GET /onchain/networks/solana/new_pools` | candidate discovery (Analyst tier) | `coingecko.new_pools()` → `scout.discover()` |
-| `GET /onchain/pools/megafilter` | server-side pre-filter to keep the audit list small (Analyst tier) | `coingecko.megafilter()` |
-| `GET /onchain/networks/solana/trending_pools` | secondary discovery signal | `coingecko.trending_pools()` |
+| `GET /onchain/networks/{net}/tokens/{addr}/info` | **the claim**: `mint_authority`, `freeze_authority`, holder count, distribution, `gt_score` | `coingecko.token_info_full()` → `crosscheck.extract_claim()` |
+| `GET /onchain/networks/{net}/new_pools` | live candidate discovery | `agent.discover()` |
+| `GET /onchain/networks/{net}/trending_pools` | established-token discovery — where the hazard examples came from | `agent.discover()`, `demo.find_hazard_tokens()` |
+| `GET /onchain/pools/megafilter` | server-side pre-filter, keeps the audit list affordable | `agent.discover()` |
+| `GET /onchain/networks/{net}/tokens/{addr}` | price, FDV, reserve — market context | `coingecko.token_info()` |
+| `GET /onchain/simple/networks/{net}/token_price/{addrs}` | DEX-derived price, no CEX listing needed | `coingecko.onchain_token_price()` |
 
-**Attribution.** Every rendered figure names its plane inline — `(CoinGecko)` on
-price and liquidity, `(Solana RPC)` on supply and authorities — and the memo's
-Sources block repeats the exact endpoint. The dashboard prints the source tag
-beside each fact. This follows CoinGecko's attribution guide.
+**Attribution.** On-chain data is attributed with the phrasing from
+[CoinGecko's attribution guide](https://brand.coingecko.com/resources/attribution-guide):
+*"On-chain data provided by GeckoTerminal"* and *"Powered by Coingecko API"*,
+hyperlinked, on every brief and memo. The strings live in one place
+(`crosscheck.py`) and are imported, so renderers cannot drift apart.
 
-**Rate-limit honesty.** The public tier is aggressive. When CoinGecko returns 429
-the liquidity field is recorded as `None` and rendered as **"unknown"**, never as
-zero — a data outage and an empty pool are different facts and the engine treats
-them differently (`liquidity.unavailable` is LOW; `liquidity.none` is HIGH). A
-test asserts this distinction.
+**Label ownership.** `KIT.md` requires that computed labels be declared as the
+builder's own. Every renderer prints:
+
+> *Verdicts, severity levels and rule names on this page are computed by
+> groundtruth, not fields returned by CoinGecko API.*
+
+**Naming trap, documented because it cost time.** `pro-api.coingecko.com` and the
+`x-cg-pro-api-key` header are the *platform*, not the tier. Every paid plan —
+Lite, Analyst, Pro, Enterprise — uses them. Which tier a key is on shows up in
+which endpoints answer: `megafilter` and `top_holders` are Analyst-and-above.
 
 ---
 
 ## How Solana is used
 
-Solana is not a logo on the page. It is the **chain plane**, the half of the audit
-that no aggregator can supply, read over JSON-RPC against
-`https://api.mainnet-beta.solana.com`:
+Solana is the **authority plane**. It is the only thing that can contradict the
+index, because it is the only thing the index is describing.
 
 | RPC method | what it provides | why it decides the verdict |
 |---|---|---|
-| `getAccountInfo` (`jsonParsed`) | `mintAuthority`, `freezeAuthority`, `supply`, `decimals`, owner program | the deployer's live ability to mint or freeze is the rug mechanism itself |
-| `getTokenLargestAccounts` | top holder balances | concentration: one account holding most supply is the whole exit market |
-| `getTokenSupply` | cross-check on supply | reconcile against the mint account before dividing |
+| `getAccountInfo` (`jsonParsed`) | `mintAuthority`, `freezeAuthority`, `supply`, `decimals`, owner program, **and the Token-2022 extension list** | the live ability to mint, freeze, pause or hook transfers is the mechanism itself |
+| `getTokenLargestAccounts` | top holder balances | concentration — one account holding most supply *is* the exit market |
+| `getTokenSupply` | cross-check on supply | reconcile before dividing concentration |
 
-Findings that exist only because we read the chain:
+### Token-2022 is not a footnote, it is most of the feed
 
-- `mint.authority_live` — supply can be inflated at will
-- `mint.freeze_live` — holder accounts can be frozen (honeypot switch)
-- `holders.concentration` — a single account holds N% of supply
-- `plane.mint_vs_liquidity` — **the cross-plane finding**: the market prices a
-  token as tradeable while the deployer can still mint. Both statements are true
-  simultaneously and the second decides the outcome.
-- `plane.supply_mismatch` — reported FDV disagrees with price × on-chain supply
+Every mint in the live `new_pools` feed during this build was Token-2022. An
+earlier version of this audit merely *disclaimed* extensions — "not inspected" —
+which meant that disclaimer covered the majority of the product's own output.
+`jsonParsed` already returns the extension list; it simply was not being read.
 
-Token-2022 mints are detected by owner program (`TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb`)
-and, when unparsed, reported as a disclosure gap rather than assumed safe.
+Now each extension is classified:
+
+| extension | why it is critical |
+|---|---|
+| `permanentDelegate` | a third party can move or burn tokens from any account |
+| `transferHook` | a program runs on every transfer and can reject it |
+| `defaultAccountState` | new accounts can start frozen and stay frozen |
+| `pausableConfig` | the issuer can halt every transfer at will |
+| `transferFeeConfig` | the issuer can take a cut of every transfer |
+| `confidentialTransferMint` | balances and amounts are hidden from inspection |
+| `nonTransferable` | tokens cannot be transferred at all after minting |
+| `interestBearingConfig` | balances can be rebased by the issuer |
+| `scaledUiAmountConfig` | the displayed balance can be rescaled by the issuer |
+
+`metadataPointer`, `tokenMetadata`, `mintCloseAuthority` and `immutableOwner` are
+benign and reported as `info`. **Any extension not on either list is `medium`,
+never assumed benign** — a Token-2022 extension this audit has not seen is an
+open question, not a pass.
+
+This is exactly the class of hazard an aggregator cannot express: both
+authorities can read `revoked` and the token still cannot be freely sold.
 
 ---
 
 ## What the audit deliberately does not know
 
-An audit that reports "no problems found" while silently missing data is worse
-than no audit. Every report ends with an explicit **disclosure gaps** section.
-Real examples from the demo run:
+An audit that says "no problems" while silently missing data is worse than no
+audit. Every report carries its gaps explicitly:
 
-- `Holder distribution unavailable`
-- `No pool liquidity reported by CoinGecko`
-- `Token-2022 mint — extensions (fees, hooks, delegates) not inspected`
+- holder distribution unavailable from the index
+- index returned no authority claim for this token
+- an unrecognised Token-2022 extension was present
+- the ledger could not be parsed as an SPL mint
 
 And one anomaly worth naming: WSOL reports **supply 0** on-chain while trading at
-$72. That is correct — wrapped native supply is minted on wrap and burned on
-unwrap, so the mint sits at zero at rest. The engine explains it
-(`supply.zero_with_market`, INFO) instead of dividing by zero and printing an
-infinite FDV, which is what a naive screener does.
+market price. That is correct — wrapped native supply is minted on wrap and
+burned on unwrap, so the mint sits at zero at rest. It is reported as an
+explanation rather than divided by, which is what a naive screener does.
 
 ---
 
@@ -276,24 +302,27 @@ infinite FDV, which is what a naive screener does.
 
 ```
 $ python3 -m unittest discover -s tests -v
-Ran 16 tests in 0.002s
+Ran 39 tests in 0.019s
 OK
 ```
 
-Real run against Solana mainnet (2026-12-02, no API key, public tier):
+Three test files, and the ones that matter are the honesty tests:
 
-| token | on-chain fact | verdict |
+| file | tests | what it pins |
 |---|---|---|
-| USDC | mint + freeze authority live, deep & widely held | NO BLOCKING FINDING |
-| WSOL | supply 0 at rest, deep pool | NO BLOCKING FINDING |
-| CAHX | `mintAuthority` live, supply 27,842, 6 holders | **DO NOT TRADE** |
-| VNTX | `mintAuthority` + `freezeAuthority` live, 4 holders | **DO NOT TRADE** |
-| XYZON | `mintAuthority` live, supply **7 tokens**, 11 holders | **DO NOT TRADE** |
-| DARX | `mintAuthority` + `freezeAuthority` live, 3 holders | **DO NOT TRADE** |
+| `tests/test_risk.py` | 16 | issuer classification, same flag → opposite verdicts by scale |
+| `tests/test_crosscheck.py` | 23 | missing plane ≠ agreement, null ≠ match, hazards are critical, unknown extensions are not benign |
 
-Two clear, four blocked, identical rules — the difference is measured scale.
-Fixture data for the blocked set is committed at
-`tests/fixtures/live_authorities.json` so the demo is reproducible offline.
+Live run, USDC and BONK, both planes read with a real Analyst key:
+
+| token | CoinGecko claim | Solana ledger | verdict |
+|---|---|---|---|
+| USDC | `mint_authority: yes`, `freeze_authority: yes`, 9,630,089 holders | live / live | `consistent` |
+| BONK | revoked / revoked, 1,021,342 holders | revoked / revoked | `consistent` |
+
+USDC is the honest boring case: Circle really does hold both authorities, the
+claim is accurate, and the audit says so. A tool that flagged USDC would be
+useless.
 
 ---
 
@@ -302,17 +331,22 @@ Fixture data for the blocked set is committed at
 ```
 groundtruth/
 ├── src/
-│   ├── cli.py             arg parsing, exit codes
-│   ├── coingecko.py       market plane, throttling, 429 handling
-│   ├── solana_rpc.py      chain plane, retry/backoff
-│   ├── risk.py            issuer classification + all rules + Verdict
-│   ├── scout.py           discovery + per-token audit orchestration
-│   ├── report.py          Markdown memo, Telegram brief
+│   ├── cli.py             arg parsing, exit codes, agent entry point
+│   ├── agent.py           autonomous cycle: discover, audit, diff, deliver
+│   ├── crosscheck.py      claim vs ledger comparison, extensions, verdicts, renders
+│   ├── coingecko.py       claim plane, throttling, host auto-detect
+│   ├── solana_rpc.py      ledger plane, retry/backoff, extension classification
+│   ├── risk.py            issuer classification + scale-aware rules
+│   ├── scout.py           discovery + per-token orchestration
+│   ├── report.py          Markdown memo, brief
 │   ├── dashboard.py       self-contained HTML
 │   └── known_assets.py    curated fallback, explicitly labelled
 ├── tests/
-│   ├── test_risk.py       16 tests, stdlib unittest
+│   ├── test_risk.py
+│   ├── test_crosscheck.py
 │   └── fixtures/          real on-chain snapshots
+├── demo/
+│   └── demo_audit.py      the recorded demo — every number live
 ├── screenshots/
 └── out/                   generated reports
 ```

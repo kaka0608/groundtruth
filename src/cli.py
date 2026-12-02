@@ -70,21 +70,32 @@ def cmd_scan(args) -> int:
 
 
 def cmd_audit(args) -> int:
+    """Single-token audit — the aggregator comparison, not the legacy checker.
+
+    This used to call the old risk engine, which only read the chain and knew
+    nothing about the claim plane. That made `audit` disagree with `agent` about
+    the same token, which is exactly the kind of inconsistency that makes a demo
+    look fake. Both paths now run agent.audit_one, so there is one definition of
+    what a verdict is.
+    """
+    from .agent import audit_one
+    from .crosscheck import render_memo
+
     cg = CoinGecko(api_key=args.key)
     rpc = SolanaRpc(url=args.rpc)
     try:
-        rep = audit_token(cg, rpc, args.mint, symbol=args.symbol or "")
+        rep = audit_one(cg, rpc, args.mint, symbol=args.symbol or "")
     except (ApiError, RpcError) as e:
         print(f"[audit] failed: {e}", file=sys.stderr)
         return 2
 
-    text = json.dumps(rep, indent=2) if args.json else memo(rep)
+    text = json.dumps(rep, indent=2) if args.json else render_memo(rep)
     print(text)
     if args.out:
         tag = (rep.get("symbol") or args.mint[:8]).replace("/", "_")
         ext = "json" if args.json else "md"
         print(f"[audit] wrote {_save(args.out, f'memo-{tag}.{ext}', text)}", file=sys.stderr)
-    return 1 if rep.get("blocked") else 0
+    return 1 if rep.get("verdict") == "do not trade" else 0
 
 
 def cmd_brief(args) -> int:
